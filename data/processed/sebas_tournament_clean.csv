@@ -1,0 +1,491 @@
+match_id,started_at,min_reales,min_juego,torneo,mapa_normalizado,arquetipo_mapa,civ_sebas,rival,civ_rival,gano_sebas,contexto_serie
+442214161,2025-12-23T15:05:23.000Z,16.0,27.2,T90 Titans League,Bypass v0d,Agua,Bengalis,ACCM,Turks,False,Game 1 (Inicio de serie)
+442905481,2025-12-26T13:10:44.000Z,18.3,31.1,T90 Titans League,Valley v0b,Agua,Goths,ACCM,Vietnamese,True,Game 1 (Inicio de serie)
+461622531,2026-03-08T16:09:34.000Z,20.3,34.5,T90 Titans League,Northern Crossings,Agua,Dravidians,ACCM,Armenians,True,Game 1 (Inicio de serie)
+461628008,2026-03-08T16:32:21.000Z,20.3,34.5,T90 Titans League,Dzimbabwe v2,Abierto,Bengalis,ACCM,Wei,True,Viene de GANAR
+461633062,2026-03-08T16:54:43.000Z,22.4,38.0,T90 Titans League,High Tides v3,Agua,Persians,ACCM,Mapuche,True,Viene de GANAR
+464841376,2026-03-22T16:11:15.000Z,34.9,59.4,T90 Titans League,African River v3,Agua,Japanese,ACCM,Mongols,True,Game 1 (Inicio de serie)
+464851066,2026-03-22T16:48:55.000Z,17.4,29.6,T90 Titans League,Monocle v4,Agua,Armenians,ACCM,Burgundians,True,Viene de GANAR
+464855625,2026-03-22T17:08:42.000Z,20.2,34.3,T90 Titans League,Dzimbabwe v2,Abierto,Vietnamese,ACCM,Malay,False,Viene de GANAR
+464861115,2026-03-22T17:31:31.000Z,28.7,48.7,T90 Titans League,Northern Crossings,Agua,Dravidians,ACCM,Vikings,True,Viene de PERDER
+467592064,2026-04-03T12:22:36.000Z,31.1,52.8,Red Bull Wololo,Crownwood,Abierto,Hindustanis,ACCM,Magyars,True,Game 1 (Inicio de serie)
+467597463,2026-04-03T12:56:57.000Z,15.1,25.7,Red Bull Wololo,Glacis,Abierto,Persians,ACCM,Cumans,True,Viene de GANAR
+467600994,2026-04-03T13:15:06.000Z,11.3,19.1,Red Bull Wololo,Vulpine,Abierto,Aztecs,ACCM,Khmer,True,Viene de GANAR
+479901815,2026-05-23T15:27:55.000Z,24.8,42.2,Warlords,Immersion,Agua,Khitans,ACCM,Japanese,False,Game 1 (Inicio de serie)
+479909301,2026-05-23T15:56:22.000Z,25.3,43.1,Warlords,Te Fiti,Agua,Bengalis,ACCM,Italians,False,Viene de PERDER
+479916750,2026-05-23T16:29:23.000Z,23.9,40.6,Warlords,African Clearing,Caótico,Chinese,ACCM,Chinese,False,Viene de PERDER
+479922514,2026-05-23T16:57:04.000Z,36.8,62.5,Warlords,Crownwood,Abierto,Magyars,ACCM,Jurchens,True,Viene de PERDER
+479930888,2026-05-23T17:39:32.000Z,22.4,38.1,Warlords,Black Forest,Cerrado,Malay,ACCM,Lithuanians,True,Viene de GANAR
+479936862,2026-05-23T18:07:11.000Z,24.8,42.1,Warlords,Border Dispute,Abierto,Malians,ACCM,Aztecs,False,Viene de GANAR
+515739432,2026-10-23T17:18:31.000Z,14.9,25.3,SD3 Tournament,Holy Hollow v2,Agua,Mongols,AntagonisT,Bohemians,True,Game 1 (Inicio de serie)
+515739432,2026-10-23T17:18:31.000Z,14.9,25.3,SD3 Tournament,Holy Hollow v2,Agua,Mongols,AntagonisT,Bohemians,True,Viene de GANAR
+515739432,2026-10-23T17:18:31.000Z,14.9,25.3,SD3 Tournament,Holy Hollow v2,Agua,Mongols,AntagonisT,Bohemians,True,Viene de GANAR
+515739432,2026-10-23T17:18:31.000Z,14.9,25.3,SD3 Tournament,Holy Hollow v2,Agua,Mongols,AntagonisT,Bohemians,True,Viene de GANAR
+515743601,2026-10-23T17:36:16.000Z,19.4,32.9,SD3 Tournament,Arena v1,Cerrado,Muisca,AntagonisT,Portuguese,True,Viene de GANAR
+515743601,2026-10-23T17:36:16.000Z,19.4,32.9,SD3 Tournament,Arena v1,Cerrado,Muisca,AntagonisT,Portuguese,True,Viene de GANAR
+515743601,2026-10-23T17:36:16.000Z,19.4,32.9,SD3 Tournament,Arena v1,Cerrado,Muisca,AntagonisT,Portuguese,True,Viene de GANAR
+515743601,2026-10-23T17:36:16.000Z,19.4,32.9,SD3 Tournament,Arena v1,Cerrado,Muisca,AntagonisT,Portuguese,True,Viene de GANAR
+515748176,2026-10-23T17:58:08.000Z,18.6,31.5,SD3 Tournament,ZeWalls v2,Cerrado,Burgundians,AntagonisT,Magyars,True,Viene de GANAR
+515748176,2026-10-23T17:58:08.000Z,18.6,31.5,SD3 Tournament,ZeWalls v2,Cerrado,Burgundians,AntagonisT,Magyars,True,Viene de GANAR
+515748176,2026-10-23T17:58:08.000Z,18.6,31.5,SD3 Tournament,ZeWalls v2,Cerrado,Burgundians,AntagonisT,Magyars,True,Viene de GANAR
+515748176,2026-10-23T17:58:08.000Z,18.6,31.5,SD3 Tournament,ZeWalls v2,Cerrado,Burgundians,AntagonisT,Magyars,True,Viene de GANAR
+436516862,2025-11-29T18:05:35.000Z,30.1,51.2,King of the Desert,Arabia,Abierto,Portuguese,Barles,Gurjaras,False,Game 1 (Inicio de serie)
+440087693,2025-12-14T17:06:19.000Z,35.6,60.5,King of the Desert,Arabia,Abierto,Khmer,Barles,Inca,False,Game 1 (Inicio de serie)
+464084864,2026-03-19T16:15:02.000Z,27.5,46.7,T90 Titans League,Monocle v4,Agua,Romans,Barles,Mongols,True,Game 1 (Inicio de serie)
+464090715,2026-03-19T16:44:39.000Z,26.7,45.4,T90 Titans League,Bypass v2,Agua,Spanish,Barles,Turks,True,Viene de GANAR
+464096124,2026-03-19T17:19:07.000Z,26.7,45.3,T90 Titans League,Tulou (Regicide) v2,Cerrado,Burmese,Barles,Armenians,True,Viene de GANAR
+519432317,2026-11-07T17:19:01.000Z,20.9,35.4,SD3 Tournament,Hideout v1,Cerrado,Bengalis,Barles,Mapuche,True,Game 1 (Inicio de serie)
+519432317,2026-11-07T17:19:01.000Z,20.9,35.4,SD3 Tournament,Hideout v1,Cerrado,Bengalis,Barles,Mapuche,True,Viene de GANAR
+519432317,2026-11-07T17:19:01.000Z,20.9,35.4,SD3 Tournament,Hideout v1,Cerrado,Bengalis,Barles,Mapuche,True,Viene de GANAR
+519432317,2026-11-07T17:19:01.000Z,20.9,35.4,SD3 Tournament,Hideout v1,Cerrado,Bengalis,Barles,Mapuche,True,Viene de GANAR
+519437743,2026-11-07T17:42:43.000Z,28.3,48.2,SD3 Tournament,Mesa Verde v2,Cerrado,Sicilians,Barles,Malay,True,Viene de GANAR
+519437743,2026-11-07T17:42:43.000Z,28.3,48.2,SD3 Tournament,Mesa Verde v2,Cerrado,Sicilians,Barles,Malay,True,Viene de GANAR
+519437743,2026-11-07T17:42:43.000Z,28.3,48.2,SD3 Tournament,Mesa Verde v2,Cerrado,Sicilians,Barles,Malay,True,Viene de GANAR
+519437743,2026-11-07T17:42:43.000Z,28.3,48.2,SD3 Tournament,Mesa Verde v2,Cerrado,Sicilians,Barles,Malay,True,Viene de GANAR
+519445092,2026-11-07T18:13:12.000Z,21.3,36.2,SD3 Tournament,Mountain Forward v3,Abierto,Spanish,Barles,Koreans,True,Viene de GANAR
+519445092,2026-11-07T18:13:12.000Z,21.3,36.2,SD3 Tournament,Mountain Forward v3,Abierto,Spanish,Barles,Koreans,True,Viene de GANAR
+519445092,2026-11-07T18:13:12.000Z,21.3,36.2,SD3 Tournament,Mountain Forward v3,Abierto,Spanish,Barles,Koreans,True,Viene de GANAR
+519445092,2026-11-07T18:13:12.000Z,21.3,36.2,SD3 Tournament,Mountain Forward v3,Abierto,Spanish,Barles,Koreans,True,Viene de GANAR
+519450812,2026-11-07T18:37:08.000Z,22.5,38.2,SD3 Tournament,Canberra v2,Abierto,Wei,Barles,Danes,True,Viene de GANAR
+519450812,2026-11-07T18:37:08.000Z,22.5,38.2,SD3 Tournament,Canberra v2,Abierto,Wei,Barles,Danes,True,Viene de GANAR
+519450812,2026-11-07T18:37:08.000Z,22.5,38.2,SD3 Tournament,Canberra v2,Abierto,Wei,Barles,Danes,True,Viene de GANAR
+519450812,2026-11-07T18:37:08.000Z,22.5,38.2,SD3 Tournament,Canberra v2,Abierto,Wei,Barles,Danes,True,Viene de GANAR
+442784600,2025-12-25T23:04:20.000Z,10.4,17.7,T90 Titans League,African River v0b,Agua,Inca,Capoch,Jurchens,True,Game 1 (Inicio de serie)
+509355403,2026-09-26T13:54:58.000Z,46.9,79.8,The Garrison 2,Xingu,Agua,Magyars,Ciskhan,Ethiopians,True,Game 1 (Inicio de serie)
+509355403,2026-09-26T13:54:58.000Z,46.9,79.8,The Garrison 2,Xingu,Agua,Magyars,Ciskhan,Ethiopians,True,Viene de GANAR
+509355403,2026-09-26T13:54:58.000Z,46.9,79.8,The Garrison 2,Xingu,Agua,Magyars,Ciskhan,Ethiopians,True,Viene de GANAR
+509355403,2026-09-26T13:54:58.000Z,46.9,79.8,The Garrison 2,Xingu,Agua,Magyars,Ciskhan,Ethiopians,True,Viene de GANAR
+509366986,2026-09-26T14:45:48.000Z,19.9,33.9,The Garrison 2,Tidepool,Agua,Koreans,Ciskhan,Wu,True,Viene de GANAR
+509366986,2026-09-26T14:45:48.000Z,19.9,33.9,The Garrison 2,Tidepool,Agua,Koreans,Ciskhan,Wu,True,Viene de GANAR
+509366986,2026-09-26T14:45:48.000Z,19.9,33.9,The Garrison 2,Tidepool,Agua,Koreans,Ciskhan,Wu,True,Viene de GANAR
+509366986,2026-09-26T14:45:48.000Z,19.9,33.9,The Garrison 2,Tidepool,Agua,Koreans,Ciskhan,Wu,True,Viene de GANAR
+509372216,2026-09-26T15:09:00.000Z,33.3,56.6,The Garrison 2,Regicide Fortress,Cerrado,Bengalis,Ciskhan,Chinese,False,Viene de GANAR
+509372216,2026-09-26T15:09:00.000Z,33.3,56.6,The Garrison 2,Regicide Fortress,Cerrado,Bengalis,Ciskhan,Chinese,False,Viene de PERDER
+509372216,2026-09-26T15:09:00.000Z,33.3,56.6,The Garrison 2,Regicide Fortress,Cerrado,Bengalis,Ciskhan,Chinese,False,Viene de PERDER
+509372216,2026-09-26T15:09:00.000Z,33.3,56.6,The Garrison 2,Regicide Fortress,Cerrado,Bengalis,Ciskhan,Chinese,False,Viene de PERDER
+509381693,2026-09-26T15:48:15.000Z,9.4,15.9,The Garrison 2,Altstadt,Abierto,Spanish,Ciskhan,Bohemians,True,Viene de PERDER
+509381693,2026-09-26T15:48:15.000Z,9.4,15.9,The Garrison 2,Altstadt,Abierto,Spanish,Ciskhan,Bohemians,True,Viene de GANAR
+509381693,2026-09-26T15:48:15.000Z,9.4,15.9,The Garrison 2,Altstadt,Abierto,Spanish,Ciskhan,Bohemians,True,Viene de GANAR
+509381693,2026-09-26T15:48:15.000Z,9.4,15.9,The Garrison 2,Altstadt,Abierto,Spanish,Ciskhan,Bohemians,True,Viene de GANAR
+473068721,2026-04-25T15:49:54.000Z,10.7,18.2,Warlords,Border Dispute,Abierto,Lithuanians,Combito,Shu,True,Game 1 (Inicio de serie)
+473071777,2026-04-25T16:03:33.000Z,11.3,19.3,Warlords,Shorelines,Agua,Dravidians,Combito,Dravidians,True,Viene de GANAR
+431725604,2025-11-08T20:55:20.000Z,26.4,44.9,T90 Titans League,Dzong v3,Cerrado,Bengalis,deaKer,Malay,True,Game 1 (Inicio de serie)
+471022972,2026-04-17T12:36:18.000Z,18.2,30.9,Torneo Brasil (BD),Arena Costeira v1,Cerrado,Italians,Dennis,Bengalis,True,Game 1 (Inicio de serie)
+471026409,2026-04-17T12:57:39.000Z,15.9,27.1,Torneo Brasil (BD),Pantanal v1,Agua,Berbers,Dennis,Muisca,True,Viene de GANAR
+471029642,2026-04-17T13:16:35.000Z,22.2,37.8,Torneo Brasil (BD),Vale da Selva v3,Abierto,Burmese,Dennis,Armenians,True,Viene de GANAR
+438208837,2025-12-06T23:04:59.000Z,30.8,52.4,King of the Desert,Arabia,Abierto,Koreans,dogao,Portuguese,True,Game 1 (Inicio de serie)
+442492852,2025-12-24T17:04:42.000Z,18.4,31.3,T90 Titans League,Stranded v0c,Caótico,Jurchens,dogao,Portuguese,True,Game 1 (Inicio de serie)
+520444311,2026-11-11T20:03:28.000Z,37.1,63.0,GXPL,Arabia,Abierto,Wei,dogao,Koreans,True,Game 1 (Inicio de serie)
+520444311,2026-11-11T20:03:28.000Z,37.1,63.0,GXPL,Arabia,Abierto,Wei,dogao,Koreans,True,Viene de GANAR
+520444311,2026-11-11T20:03:28.000Z,37.1,63.0,GXPL,Arabia,Abierto,Wei,dogao,Koreans,True,Viene de GANAR
+520444311,2026-11-11T20:03:28.000Z,37.1,63.0,GXPL,Arabia,Abierto,Wei,dogao,Koreans,True,Viene de GANAR
+437631986,2025-12-04T16:05:52.000Z,16.0,27.1,King of the Desert,Arabia,Abierto,Gurjaras,Dr.Kozmonot,Franks,True,Game 1 (Inicio de serie)
+437635203,2025-12-04T16:26:05.000Z,19.7,33.5,King of the Desert,Arabia,Abierto,Maya,Dr.Kozmonot,Italians,True,Viene de GANAR
+437639381,2025-12-04T16:51:15.000Z,16.5,28.1,King of the Desert,Arabia,Abierto,Byzantines,Dr.Kozmonot,Japanese,True,Viene de GANAR
+509335376,2026-09-26T12:10:55.000Z,36.4,61.8,The Garrison 2,Tidepool,Agua,Koreans,DuDuZhu,Armenians,True,Game 1 (Inicio de serie)
+509335376,2026-09-26T12:10:55.000Z,36.4,61.8,The Garrison 2,Tidepool,Agua,Koreans,DuDuZhu,Armenians,True,Viene de GANAR
+509335376,2026-09-26T12:10:55.000Z,36.4,61.8,The Garrison 2,Tidepool,Agua,Koreans,DuDuZhu,Armenians,True,Viene de GANAR
+509335376,2026-09-26T12:10:55.000Z,36.4,61.8,The Garrison 2,Tidepool,Agua,Koreans,DuDuZhu,Armenians,True,Viene de GANAR
+509342394,2026-09-26T12:49:33.000Z,6.7,11.3,The Garrison 2,Ubari,Cerrado,Khmer,DuDuZhu,Muisca,True,Viene de GANAR
+509342394,2026-09-26T12:49:33.000Z,6.7,11.3,The Garrison 2,Ubari,Cerrado,Khmer,DuDuZhu,Muisca,True,Viene de GANAR
+509342394,2026-09-26T12:49:33.000Z,6.7,11.3,The Garrison 2,Ubari,Cerrado,Khmer,DuDuZhu,Muisca,True,Viene de GANAR
+509342394,2026-09-26T12:49:33.000Z,6.7,11.3,The Garrison 2,Ubari,Cerrado,Khmer,DuDuZhu,Muisca,True,Viene de GANAR
+509344173,2026-09-26T12:58:19.000Z,4.4,7.4,The Garrison 2,Arabia,Abierto,Maya,DuDuZhu,Huns,True,Viene de GANAR
+509344173,2026-09-26T12:58:19.000Z,4.4,7.4,The Garrison 2,Arabia,Abierto,Maya,DuDuZhu,Huns,True,Viene de GANAR
+509344173,2026-09-26T12:58:19.000Z,4.4,7.4,The Garrison 2,Arabia,Abierto,Maya,DuDuZhu,Huns,True,Viene de GANAR
+509344173,2026-09-26T12:58:19.000Z,4.4,7.4,The Garrison 2,Arabia,Abierto,Maya,DuDuZhu,Huns,True,Viene de GANAR
+454986091,2026-02-09T17:37:45.000Z,18.5,31.5,T90 Titans League,Stranded v3,Caótico,Persians,FreakinAndy,Italians,True,Game 1 (Inicio de serie)
+454990234,2026-02-09T17:58:43.000Z,30.6,52.0,T90 Titans League,Tulou (Regicide) v2,Cerrado,Cumans,FreakinAndy,Bengalis,False,Viene de GANAR
+454997144,2026-02-09T18:33:01.000Z,28.7,48.8,T90 Titans League,Slopes v2,Abierto,Inca,FreakinAndy,Japanese,True,Viene de PERDER
+428086445,2025-10-24T04:39:57.000Z,36.6,62.3,LYC,Lookout,Abierto,Shu,Hearttt,Koreans,True,Game 1 (Inicio de serie)
+428090593,2025-10-24T05:19:17.000Z,30.6,52.0,LYC,Bedouins,Caótico,Romans,Hearttt,Gurjaras,False,Viene de GANAR
+428093542,2025-10-24T05:51:40.000Z,38.0,64.5,LYC,Comeer,Agua,Dravidians,Hearttt,Vikings,False,Viene de PERDER
+428097460,2025-10-24T06:35:47.000Z,47.3,80.3,LYC,Fish 'n Fish,Agua,Sicilians,Hearttt,Armenians,True,Viene de PERDER
+428101735,2025-10-24T07:24:59.000Z,23.0,39.1,LYC,Chicken Arabia,Abierto,Portuguese,Hearttt,Vietnamese,True,Viene de GANAR
+467905832,2026-04-04T15:19:18.000Z,21.8,37.0,Red Bull Wololo,Crownwood,Abierto,Tupi,Hearttt,Georgians,True,Game 1 (Inicio de serie)
+467911233,2026-04-04T15:44:06.000Z,19.2,32.7,Red Bull Wololo,Vulpine,Abierto,Huns,Hearttt,Saracens,False,Viene de GANAR
+467916191,2026-04-04T16:07:11.000Z,17.2,29.3,Red Bull Wololo,Loch Ness,Agua,Dravidians,Hearttt,Vikings,True,Viene de PERDER
+467920634,2026-04-04T16:27:25.000Z,9.4,15.9,Red Bull Wololo,Dorothea Quarry,Abierto,Malians,Hearttt,Tatars,False,Viene de GANAR
+467923303,2026-04-04T16:42:02.000Z,31.2,53.0,Red Bull Wololo,Blue Wells,Abierto,Italians,Hearttt,Japanese,False,Viene de PERDER
+467931084,2026-04-04T17:17:41.000Z,15.3,26.1,Red Bull Wololo,Hengehold,Abierto,Franks,Hearttt,Romans,True,Viene de PERDER
+467935283,2026-04-04T17:36:03.000Z,25.4,43.2,Red Bull Wololo,Stonefront,Abierto,Khitans,Hearttt,Byzantines,True,Viene de GANAR
+472335160,2026-04-22T16:27:32.000Z,27.8,47.3,Warlords,Crownwood,Abierto,Mapuche,Hera,Vietnamese,False,Game 1 (Inicio de serie)
+472341470,2026-04-22T16:59:54.000Z,19.7,33.5,Warlords,Kilimanjaro,Abierto,Maya,Hera,Tatars,False,Viene de PERDER
+472345924,2026-04-22T17:23:18.000Z,13.9,23.6,Warlords,Arena,Cerrado,Burmese,Hera,Bohemians,False,Viene de PERDER
+472349371,2026-04-22T17:40:25.000Z,25.7,43.6,Warlords,Seasons,Abierto,Japanese,Hera,Bengalis,True,Viene de PERDER
+472355098,2026-04-22T18:11:38.000Z,27.1,46.1,Warlords,Shorelines,Agua,Dravidians,Hera,Armenians,True,Viene de GANAR
+472361978,2026-04-22T18:41:40.000Z,14.1,24.0,Warlords,Murkwood,Abierto,Berbers,Hera,Spanish,False,Viene de GANAR
+472365708,2026-04-22T18:59:43.000Z,8.9,15.2,Warlords,Skukuza,Abierto,Goths,Hera,Romans,False,Viene de PERDER
+477770369,2026-05-14T17:14:26.000Z,29.3,49.8,Warlords,Skukuza,Abierto,Maya,Hera,Khmer,True,Game 1 (Inicio de serie)
+477777215,2026-05-14T17:45:57.000Z,21.4,36.3,Warlords,Cenotes,Agua,Shu,Hera,Wei,True,Viene de GANAR
+477785236,2026-05-14T18:21:50.000Z,20.8,35.3,Warlords,Te Fiti,Agua,Wu,Hera,Dravidians,True,Viene de GANAR
+489629743,2026-07-02T19:45:15.000Z,19.8,33.6,Torneo Brasil (BD),Festa da Pólvora BD,Abierto,Portuguese,Hera,Bengalis,True,Game 1 (Inicio de serie)
+489634090,2026-07-02T20:09:26.000Z,43.1,73.3,Torneo Brasil (BD),Serra dos Carajás BD,Abierto,Maya,Hera,Romans,False,Viene de GANAR
+489643159,2026-07-02T20:58:55.000Z,24.1,40.9,Torneo Brasil (BD),Amazônia BD,Abierto,Dravidians,Hera,Armenians,True,Viene de PERDER
+511013224,2026-10-03T13:52:43.000Z,23.8,40.5,The Garrison 2,Chandalar Lake,Agua,Malay,JorDan,Japanese,True,Game 1 (Inicio de serie)
+511013224,2026-10-03T13:52:43.000Z,23.8,40.5,The Garrison 2,Chandalar Lake,Agua,Malay,JorDan,Japanese,True,Viene de GANAR
+511013224,2026-10-03T13:52:43.000Z,23.8,40.5,The Garrison 2,Chandalar Lake,Agua,Malay,JorDan,Japanese,True,Viene de GANAR
+511013224,2026-10-03T13:52:43.000Z,23.8,40.5,The Garrison 2,Chandalar Lake,Agua,Malay,JorDan,Japanese,True,Viene de GANAR
+511019243,2026-10-03T14:18:57.000Z,22.9,38.8,The Garrison 2,Nomad,Caótico,Vietnamese,JorDan,Chinese,False,Viene de GANAR
+511019243,2026-10-03T14:18:57.000Z,22.9,38.8,The Garrison 2,Nomad,Caótico,Vietnamese,JorDan,Chinese,False,Viene de PERDER
+511019243,2026-10-03T14:18:57.000Z,22.9,38.8,The Garrison 2,Nomad,Caótico,Vietnamese,JorDan,Chinese,False,Viene de PERDER
+511019243,2026-10-03T14:18:57.000Z,22.9,38.8,The Garrison 2,Nomad,Caótico,Vietnamese,JorDan,Chinese,False,Viene de PERDER
+511025289,2026-10-03T14:45:08.000Z,10.8,18.3,The Garrison 2,Arabia,Abierto,Maya,JorDan,Muisca,True,Viene de PERDER
+511025289,2026-10-03T14:45:08.000Z,10.8,18.3,The Garrison 2,Arabia,Abierto,Maya,JorDan,Muisca,True,Viene de GANAR
+511025289,2026-10-03T14:45:08.000Z,10.8,18.3,The Garrison 2,Arabia,Abierto,Maya,JorDan,Muisca,True,Viene de GANAR
+511025289,2026-10-03T14:45:08.000Z,10.8,18.3,The Garrison 2,Arabia,Abierto,Maya,JorDan,Muisca,True,Viene de GANAR
+511028450,2026-10-03T14:58:28.000Z,23.8,40.4,The Garrison 2,Tidepool,Agua,Bengalis,JorDan,Huns,True,Viene de GANAR
+511028450,2026-10-03T14:58:28.000Z,23.8,40.4,The Garrison 2,Tidepool,Agua,Bengalis,JorDan,Huns,True,Viene de GANAR
+511028450,2026-10-03T14:58:28.000Z,23.8,40.4,The Garrison 2,Tidepool,Agua,Bengalis,JorDan,Huns,True,Viene de GANAR
+511028450,2026-10-03T14:58:28.000Z,23.8,40.4,The Garrison 2,Tidepool,Agua,Bengalis,JorDan,Huns,True,Viene de GANAR
+431993684,2025-11-09T20:37:53.000Z,24.4,41.4,T90 Titans League,Kilimanjaro v2,Abierto,Shu,KingstoNe,Hindustanis,True,Game 1 (Inicio de serie)
+432000652,2025-11-09T21:04:52.000Z,24.0,40.7,T90 Titans League,Dzong v1,Cerrado,Malay,KingstoNe,Burgundians,True,Viene de GANAR
+432006746,2025-11-09T21:35:35.000Z,12.8,21.8,T90 Titans League,Jungle Swamp v2,Agua,Persians,KingstoNe,Cumans,True,Viene de GANAR
+442516676,2025-12-24T19:07:43.000Z,18.8,31.9,T90 Titans League,Evacuation v1,Agua,Japanese,KingstoNe,Malay,True,Game 1 (Inicio de serie)
+509392960,2026-09-26T16:42:21.000Z,44.0,74.7,The Garrison 2,Ubari,Cerrado,Romans,Lewis,Tupi,True,Game 1 (Inicio de serie)
+509392960,2026-09-26T16:42:21.000Z,44.0,74.7,The Garrison 2,Ubari,Cerrado,Romans,Lewis,Tupi,True,Viene de GANAR
+509392960,2026-09-26T16:42:21.000Z,44.0,74.7,The Garrison 2,Ubari,Cerrado,Romans,Lewis,Tupi,True,Viene de GANAR
+509392960,2026-09-26T16:42:21.000Z,44.0,74.7,The Garrison 2,Ubari,Cerrado,Romans,Lewis,Tupi,True,Viene de GANAR
+509404270,2026-09-26T17:30:56.000Z,21.5,36.5,The Garrison 2,King's Hill,Caótico,Hindustanis,Lewis,Vietnamese,True,Viene de GANAR
+509404270,2026-09-26T17:30:56.000Z,21.5,36.5,The Garrison 2,King's Hill,Caótico,Hindustanis,Lewis,Vietnamese,True,Viene de GANAR
+509404270,2026-09-26T17:30:56.000Z,21.5,36.5,The Garrison 2,King's Hill,Caótico,Hindustanis,Lewis,Vietnamese,True,Viene de GANAR
+509404270,2026-09-26T17:30:56.000Z,21.5,36.5,The Garrison 2,King's Hill,Caótico,Hindustanis,Lewis,Vietnamese,True,Viene de GANAR
+509410391,2026-09-26T17:55:26.000Z,24.6,41.7,The Garrison 2,Altstadt,Abierto,Portuguese,Lewis,Khmer,False,Viene de GANAR
+509410391,2026-09-26T17:55:26.000Z,24.6,41.7,The Garrison 2,Altstadt,Abierto,Portuguese,Lewis,Khmer,False,Viene de PERDER
+509410391,2026-09-26T17:55:26.000Z,24.6,41.7,The Garrison 2,Altstadt,Abierto,Portuguese,Lewis,Khmer,False,Viene de PERDER
+509410391,2026-09-26T17:55:26.000Z,24.6,41.7,The Garrison 2,Altstadt,Abierto,Portuguese,Lewis,Khmer,False,Viene de PERDER
+509416781,2026-09-26T18:25:05.000Z,25.9,44.1,The Garrison 2,Arabia,Abierto,Persians,Lewis,Koreans,True,Viene de PERDER
+509416781,2026-09-26T18:25:05.000Z,25.9,44.1,The Garrison 2,Arabia,Abierto,Persians,Lewis,Koreans,True,Viene de GANAR
+509416781,2026-09-26T18:25:05.000Z,25.9,44.1,The Garrison 2,Arabia,Abierto,Persians,Lewis,Koreans,True,Viene de GANAR
+509416781,2026-09-26T18:25:05.000Z,25.9,44.1,The Garrison 2,Arabia,Abierto,Persians,Lewis,Koreans,True,Viene de GANAR
+511269129,2026-10-04T12:35:11.000Z,29.8,50.6,The Garrison 2,Nomad,Caótico,Italians,Lewis,Chinese,True,Game 1 (Inicio de serie)
+511269129,2026-10-04T12:35:11.000Z,29.8,50.6,The Garrison 2,Nomad,Caótico,Italians,Lewis,Chinese,True,Viene de GANAR
+511269129,2026-10-04T12:35:11.000Z,29.8,50.6,The Garrison 2,Nomad,Caótico,Italians,Lewis,Chinese,True,Viene de GANAR
+511269129,2026-10-04T12:35:11.000Z,29.8,50.6,The Garrison 2,Nomad,Caótico,Italians,Lewis,Chinese,True,Viene de GANAR
+511275732,2026-10-04T13:08:16.000Z,37.4,63.5,The Garrison 2,King's Hill,Caótico,Bengalis,Lewis,Spanish,True,Viene de GANAR
+511275732,2026-10-04T13:08:16.000Z,37.4,63.5,The Garrison 2,King's Hill,Caótico,Bengalis,Lewis,Spanish,True,Viene de GANAR
+511275732,2026-10-04T13:08:16.000Z,37.4,63.5,The Garrison 2,King's Hill,Caótico,Bengalis,Lewis,Spanish,True,Viene de GANAR
+511275732,2026-10-04T13:08:16.000Z,37.4,63.5,The Garrison 2,King's Hill,Caótico,Bengalis,Lewis,Spanish,True,Viene de GANAR
+511284457,2026-10-04T13:49:17.000Z,26.1,44.3,The Garrison 2,Arabia,Abierto,Persians,Lewis,Magyars,True,Viene de GANAR
+511284457,2026-10-04T13:49:17.000Z,26.1,44.3,The Garrison 2,Arabia,Abierto,Persians,Lewis,Magyars,True,Viene de GANAR
+511284457,2026-10-04T13:49:17.000Z,26.1,44.3,The Garrison 2,Arabia,Abierto,Persians,Lewis,Magyars,True,Viene de GANAR
+511284457,2026-10-04T13:49:17.000Z,26.1,44.3,The Garrison 2,Arabia,Abierto,Persians,Lewis,Magyars,True,Viene de GANAR
+511291830,2026-10-04T14:20:43.000Z,22.9,39.0,The Garrison 2,Xingu,Agua,Khmer,Lewis,Portuguese,False,Viene de GANAR
+511291830,2026-10-04T14:20:43.000Z,22.9,39.0,The Garrison 2,Xingu,Agua,Khmer,Lewis,Portuguese,False,Viene de PERDER
+511291830,2026-10-04T14:20:43.000Z,22.9,39.0,The Garrison 2,Xingu,Agua,Khmer,Lewis,Portuguese,False,Viene de PERDER
+511291830,2026-10-04T14:20:43.000Z,22.9,39.0,The Garrison 2,Xingu,Agua,Khmer,Lewis,Portuguese,False,Viene de PERDER
+511298101,2026-10-04T14:47:05.000Z,44.0,74.9,The Garrison 2,Tidepool,Agua,Koreans,Lewis,Burgundians,False,Viene de PERDER
+511298101,2026-10-04T14:47:05.000Z,44.0,74.9,The Garrison 2,Tidepool,Agua,Koreans,Lewis,Burgundians,False,Viene de PERDER
+511298101,2026-10-04T14:47:05.000Z,44.0,74.9,The Garrison 2,Tidepool,Agua,Koreans,Lewis,Burgundians,False,Viene de PERDER
+511298101,2026-10-04T14:47:05.000Z,44.0,74.9,The Garrison 2,Tidepool,Agua,Koreans,Lewis,Burgundians,False,Viene de PERDER
+511310454,2026-10-04T15:39:06.000Z,69.1,117.5,The Garrison 2,Chaos Pit,Caótico,Poles,Lewis,Tupi,True,Viene de PERDER
+511310454,2026-10-04T15:39:06.000Z,69.1,117.5,The Garrison 2,Chaos Pit,Caótico,Poles,Lewis,Tupi,True,Viene de GANAR
+511310454,2026-10-04T15:39:06.000Z,69.1,117.5,The Garrison 2,Chaos Pit,Caótico,Poles,Lewis,Tupi,True,Viene de GANAR
+511310454,2026-10-04T15:39:06.000Z,69.1,117.5,The Garrison 2,Chaos Pit,Caótico,Poles,Lewis,Tupi,True,Viene de GANAR
+427712511,2025-10-22T12:25:42.000Z,15.1,25.7,LYC,Lookout,Abierto,Hindustanis,Liereyy,Shu,False,Game 1 (Inicio de serie)
+427715397,2025-10-22T12:43:09.000Z,12.4,21.0,LYC,Comeer,Agua,Armenians,Liereyy,Malay,True,Viene de PERDER
+427717574,2025-10-22T12:57:13.000Z,20.2,34.3,LYC,Not Nomad,Caótico,Italians,Liereyy,Koreans,False,Viene de GANAR
+427720763,2025-10-22T13:20:44.000Z,19.4,32.9,LYC,Fish 'n Fish,Agua,Wu,Liereyy,Georgians,False,Viene de PERDER
+436255760,2025-11-28T18:21:40.000Z,25.8,43.9,Otro Torneo,Migration,Agua,Koreans,Liereyy,Portuguese,False,Game 1 (Inicio de serie)
+436261651,2025-11-28T18:51:10.000Z,31.5,53.6,Otro Torneo,Bog Islands,Agua,Malay,Liereyy,Armenians,True,Viene de PERDER
+436269239,2025-11-28T19:26:32.000Z,20.0,33.9,Otro Torneo,Nomad,Caótico,Mongols,Liereyy,Persians,False,Viene de GANAR
+436274455,2025-11-28T19:49:38.000Z,24.1,40.9,Otro Torneo,Aquarena,Cerrado,Italians,Liereyy,Chinese,True,Viene de PERDER
+436280685,2025-11-28T20:16:28.000Z,23.2,39.4,Otro Torneo,Immersion,Agua,Dravidians,Liereyy,Wu,False,Viene de GANAR
+464596359,2026-03-21T18:37:40.000Z,21.3,36.1,T90 Titans League,Valley,Agua,Wei,Liereyy,Vietnamese,False,Game 1 (Inicio de serie)
+464602865,2026-03-21T19:01:41.000Z,26.7,45.4,T90 Titans League,Bypass v2,Agua,Turks,Liereyy,Khmer,False,Viene de PERDER
+464610299,2026-03-21T19:33:47.000Z,20.5,34.9,T90 Titans League,African River v3,Agua,Lithuanians,Liereyy,Mongols,True,Viene de PERDER
+464616626,2026-03-21T19:57:33.000Z,15.6,26.5,T90 Titans League,High Tides v3,Agua,Malay,Liereyy,Georgians,False,Viene de GANAR
+464621600,2026-03-21T20:17:12.000Z,30.7,52.1,T90 Titans League,Northern Crossings,Agua,Dravidians,Liereyy,Koreans,False,Viene de PERDER
+467409593,2026-04-02T18:16:33.000Z,14.7,24.9,Red Bull Wololo,Blue Wells,Abierto,Japanese,Liereyy,Khitans,False,Game 1 (Inicio de serie)
+467414190,2026-04-02T18:33:51.000Z,7.6,12.9,Red Bull Wololo,Hengehold,Abierto,Franks,Liereyy,Cumans,True,Viene de PERDER
+467416505,2026-04-02T18:44:54.000Z,11.1,18.8,Red Bull Wololo,Dorothea Quarry,Abierto,Jurchens,Liereyy,Georgians,False,Viene de GANAR
+467419821,2026-04-02T19:01:00.000Z,17.6,30.0,Red Bull Wololo,Vulpine,Abierto,Maya,Liereyy,Magyars,False,Viene de PERDER
+468165746,2026-04-05T14:49:27.000Z,8.0,13.5,Red Bull Wololo,Rampart,Cerrado,Cumans,Liereyy,Mongols,False,Game 1 (Inicio de serie)
+468169193,2026-04-05T14:59:58.000Z,12.3,20.9,Red Bull Wololo,Stonefront,Abierto,Byzantines,Liereyy,Maya,False,Viene de PERDER
+468172474,2026-04-05T15:16:08.000Z,10.2,17.3,Red Bull Wololo,Vulpine,Abierto,Huns,Liereyy,Georgians,False,Viene de PERDER
+468175725,2026-04-05T15:29:38.000Z,17.0,28.9,Red Bull Wololo,Blue Wells,Abierto,Dravidians,Liereyy,Italians,False,Viene de PERDER
+522062182,2026-11-18T17:27:38.000Z,24.5,41.7,GXPL,Fernando de Noronha,Agua,Danes,Lucho,Koreans,False,Game 1 (Inicio de serie)
+522062182,2026-11-18T17:27:38.000Z,24.5,41.7,GXPL,Fernando de Noronha,Agua,Danes,Lucho,Koreans,False,Viene de PERDER
+522062182,2026-11-18T17:27:38.000Z,24.5,41.7,GXPL,Fernando de Noronha,Agua,Danes,Lucho,Koreans,False,Viene de PERDER
+522062182,2026-11-18T17:27:38.000Z,24.5,41.7,GXPL,Fernando de Noronha,Agua,Danes,Lucho,Koreans,False,Viene de PERDER
+520661110,2026-11-12T19:49:07.000Z,12.4,21.1,GXPL,MegaRandom2,Caótico,Bengalis,m0re,Varangians,True,Game 1 (Inicio de serie)
+520661110,2026-11-12T19:49:07.000Z,12.4,21.1,GXPL,MegaRandom2,Caótico,Bengalis,m0re,Varangians,True,Viene de GANAR
+520661110,2026-11-12T19:49:07.000Z,12.4,21.1,GXPL,MegaRandom2,Caótico,Bengalis,m0re,Varangians,True,Viene de GANAR
+520661110,2026-11-12T19:49:07.000Z,12.4,21.1,GXPL,MegaRandom2,Caótico,Bengalis,m0re,Varangians,True,Viene de GANAR
+518041514,2026-11-01T19:19:39.000Z,24.1,40.9,SD3 Tournament,Kerak v3,Cerrado,Khmer,MbL,Berbers,True,Game 1 (Inicio de serie)
+518041514,2026-11-01T19:19:39.000Z,24.1,40.9,SD3 Tournament,Kerak v3,Cerrado,Khmer,MbL,Berbers,True,Viene de GANAR
+518041514,2026-11-01T19:19:39.000Z,24.1,40.9,SD3 Tournament,Kerak v3,Cerrado,Khmer,MbL,Berbers,True,Viene de GANAR
+518041514,2026-11-01T19:19:39.000Z,24.1,40.9,SD3 Tournament,Kerak v3,Cerrado,Khmer,MbL,Berbers,True,Viene de GANAR
+518048661,2026-11-01T19:46:34.000Z,43.0,73.1,SD3 Tournament,Mountain Forward v3,Abierto,Italians,MbL,Koreans,False,Viene de GANAR
+518048661,2026-11-01T19:46:34.000Z,43.0,73.1,SD3 Tournament,Mountain Forward v3,Abierto,Italians,MbL,Koreans,False,Viene de PERDER
+518048661,2026-11-01T19:46:34.000Z,43.0,73.1,SD3 Tournament,Mountain Forward v3,Abierto,Italians,MbL,Koreans,False,Viene de PERDER
+518048661,2026-11-01T19:46:34.000Z,43.0,73.1,SD3 Tournament,Mountain Forward v3,Abierto,Italians,MbL,Koreans,False,Viene de PERDER
+518061424,2026-11-01T20:34:24.000Z,8.7,14.7,SD3 Tournament,Thin Ice v3,Agua,Armenians,MbL,Burgundians,True,Viene de PERDER
+518061424,2026-11-01T20:34:24.000Z,8.7,14.7,SD3 Tournament,Thin Ice v3,Agua,Armenians,MbL,Burgundians,True,Viene de GANAR
+518061424,2026-11-01T20:34:24.000Z,8.7,14.7,SD3 Tournament,Thin Ice v3,Agua,Armenians,MbL,Burgundians,True,Viene de GANAR
+518061424,2026-11-01T20:34:24.000Z,8.7,14.7,SD3 Tournament,Thin Ice v3,Agua,Armenians,MbL,Burgundians,True,Viene de GANAR
+518064691,2026-11-01T20:45:21.000Z,19.4,32.9,SD3 Tournament,Mauerfall v1,Cerrado,Khitans,MbL,Sicilians,False,Viene de GANAR
+518064691,2026-11-01T20:45:21.000Z,19.4,32.9,SD3 Tournament,Mauerfall v1,Cerrado,Khitans,MbL,Sicilians,False,Viene de PERDER
+518064691,2026-11-01T20:45:21.000Z,19.4,32.9,SD3 Tournament,Mauerfall v1,Cerrado,Khitans,MbL,Sicilians,False,Viene de PERDER
+518064691,2026-11-01T20:45:21.000Z,19.4,32.9,SD3 Tournament,Mauerfall v1,Cerrado,Khitans,MbL,Sicilians,False,Viene de PERDER
+518070608,2026-11-01T21:09:17.000Z,8.1,13.7,SD3 Tournament,Monkey Island v3,Agua,Inca,MbL,Bohemians,True,Viene de PERDER
+518070608,2026-11-01T21:09:17.000Z,8.1,13.7,SD3 Tournament,Monkey Island v3,Agua,Inca,MbL,Bohemians,True,Viene de GANAR
+518070608,2026-11-01T21:09:17.000Z,8.1,13.7,SD3 Tournament,Monkey Island v3,Agua,Inca,MbL,Bohemians,True,Viene de GANAR
+518070608,2026-11-01T21:09:17.000Z,8.1,13.7,SD3 Tournament,Monkey Island v3,Agua,Inca,MbL,Bohemians,True,Viene de GANAR
+450802075,2026-01-24T14:44:58.000Z,14.9,25.4,Red Bull Wololo,Rampart,Cerrado,Georgians,miguel,Vietnamese,True,Game 1 (Inicio de serie)
+450806547,2026-01-24T15:01:37.000Z,6.4,10.8,Red Bull Wololo,Loch Ness,Agua,Italians,miguel,Armenians,True,Viene de GANAR
+450867177,2026-01-24T18:57:43.000Z,18.9,32.1,Red Bull Wololo,Dorothea Quarry,Abierto,Portuguese,Mihai,Romans,False,Game 1 (Inicio de serie)
+450873037,2026-01-24T19:19:14.000Z,7.6,12.9,Red Bull Wololo,Vulpine,Abierto,Inca,Mihai,Armenians,True,Viene de PERDER
+450876078,2026-01-24T19:30:00.000Z,20.3,34.5,Red Bull Wololo,Loch Ness,Agua,Italians,Mihai,Aztecs,True,Viene de GANAR
+450883013,2026-01-24T19:52:52.000Z,20.5,34.8,Red Bull Wololo,Glacis,Abierto,Ethiopians,Mihai,Dravidians,True,Viene de GANAR
+432812919,2025-11-13T17:16:14.000Z,26.4,44.9,Otro Torneo,Shoals,Agua,Portuguese,NeoZz,Mongols,False,Game 1 (Inicio de serie)
+432818051,2025-11-13T17:46:13.000Z,19.0,32.2,Otro Torneo,Comeer,Agua,Dravidians,NeoZz,Japanese,True,Viene de PERDER
+432822305,2025-11-13T18:10:32.000Z,19.4,33.0,Otro Torneo,Aquarena,Cerrado,Chinese,NeoZz,Italians,True,Viene de GANAR
+432826729,2025-11-13T18:35:47.000Z,24.7,42.0,Otro Torneo,Migration,Agua,Bengalis,NeoZz,Malay,False,Viene de GANAR
+432832727,2025-11-13T19:05:00.000Z,14.3,24.3,Otro Torneo,Immersion,Agua,Wu,NeoZz,Persians,True,Viene de PERDER
+471340182,2026-04-18T16:25:00.000Z,22.4,38.1,Torneo Brasil (BD),Monte Pascoal v2,Abierto,Malay,NeoZz,Chinese,True,Game 1 (Inicio de serie)
+471346561,2026-04-18T16:50:20.000Z,28.2,47.9,Torneo Brasil (BD),Arena Costeira v1,Cerrado,Italians,NeoZz,Japanese,True,Viene de GANAR
+471353900,2026-04-18T17:20:35.000Z,22.0,37.4,Torneo Brasil (BD),Lençóis Maranhenses v1,Agua,Georgians,NeoZz,Wu,False,Viene de GANAR
+471359529,2026-04-18T17:46:45.000Z,11.8,20.0,Torneo Brasil (BD),Sertão v2,Abierto,Maya,NeoZz,Sicilians,True,Viene de PERDER
+427887361,2025-10-23T06:57:28.000Z,32.3,54.9,LYC,Bedouins,Caótico,Romans,Nicov,Hindustanis,True,Game 1 (Inicio de serie)
+427890131,2025-10-23T07:31:40.000Z,22.0,37.4,LYC,Not Nomad,Caótico,Dravidians,Nicov,Georgians,False,Viene de GANAR
+427891995,2025-10-23T07:55:39.000Z,27.9,47.5,LYC,Chicken Arabia,Abierto,Inca,Nicov,Maya,True,Viene de PERDER
+427894329,2025-10-23T08:25:33.000Z,19.6,33.3,LYC,Peccary,Abierto,Shu,Nicov,Lithuanians,True,Viene de GANAR
+458311822,2026-02-22T19:46:38.000Z,32.2,54.7,T90 Titans League,High Tides v3,Agua,Japanese,Nicov,Wu,False,Game 1 (Inicio de serie)
+458323871,2026-02-22T20:23:21.000Z,11.0,18.8,T90 Titans League,Valley,Agua,Goths,Nicov,Maya,True,Viene de PERDER
+458328892,2026-02-22T20:36:30.000Z,26.5,45.1,T90 Titans League,Northern Crossings,Agua,Bengalis,Nicov,Armenians,True,Viene de GANAR
+469633528,2026-04-11T16:46:43.000Z,15.7,26.7,Torneo Brasil (BD),Fernando de Noronha v0d,Agua,Byzantines,Nicov,Vikings,False,Game 1 (Inicio de serie)
+469638054,2026-04-11T17:05:30.000Z,15.2,25.8,Torneo Brasil (BD),Sertão v0h,Abierto,Jurchens,Nicov,Goths,True,Viene de PERDER
+469642412,2026-04-11T17:23:16.000Z,11.9,20.3,Torneo Brasil (BD),Pantanal v0f,Agua,Tupi,Nicov,Lithuanians,True,Viene de GANAR
+469645987,2026-04-11T17:39:53.000Z,10.3,17.4,Torneo Brasil (BD),Monte Pascoal v0f,Abierto,Armenians,Nicov,Bengalis,True,Viene de GANAR
+489389563,2026-07-01T16:38:30.000Z,34.9,59.2,Torneo Brasil (BD),Festa da Pólvora v3,Abierto,Bengalis,Nicov,Shu,True,Game 1 (Inicio de serie)
+489395553,2026-07-01T17:18:40.000Z,21.9,37.3,Torneo Brasil (BD),Amazônia v2,Abierto,Dravidians,Nicov,Koreans,True,Viene de GANAR
+489399743,2026-07-01T17:43:39.000Z,19.6,33.2,Torneo Brasil (BD),Parque do Ipiranga v1,Abierto,Persians,Nicov,Khitans,True,Viene de GANAR
+511071318,2026-10-03T18:02:30.000Z,21.4,36.3,The Garrison 2,Chandalar Lake,Agua,Burgundians,Overtaken,Byzantines,True,Game 1 (Inicio de serie)
+511071318,2026-10-03T18:02:30.000Z,21.4,36.3,The Garrison 2,Chandalar Lake,Agua,Burgundians,Overtaken,Byzantines,True,Viene de GANAR
+511071318,2026-10-03T18:02:30.000Z,21.4,36.3,The Garrison 2,Chandalar Lake,Agua,Burgundians,Overtaken,Byzantines,True,Viene de GANAR
+511071318,2026-10-03T18:02:30.000Z,21.4,36.3,The Garrison 2,Chandalar Lake,Agua,Burgundians,Overtaken,Byzantines,True,Viene de GANAR
+511077210,2026-10-03T18:25:56.000Z,21.6,36.6,The Garrison 2,Nomad,Caótico,Vietnamese,Overtaken,Khitans,True,Viene de GANAR
+511077210,2026-10-03T18:25:56.000Z,21.6,36.6,The Garrison 2,Nomad,Caótico,Vietnamese,Overtaken,Khitans,True,Viene de GANAR
+511077210,2026-10-03T18:25:56.000Z,21.6,36.6,The Garrison 2,Nomad,Caótico,Vietnamese,Overtaken,Khitans,True,Viene de GANAR
+511077210,2026-10-03T18:25:56.000Z,21.6,36.6,The Garrison 2,Nomad,Caótico,Vietnamese,Overtaken,Khitans,True,Viene de GANAR
+511082849,2026-10-03T18:49:25.000Z,8.3,14.1,The Garrison 2,Ubari,Cerrado,Sicilians,Overtaken,Goths,True,Viene de GANAR
+511082849,2026-10-03T18:49:25.000Z,8.3,14.1,The Garrison 2,Ubari,Cerrado,Sicilians,Overtaken,Goths,True,Viene de GANAR
+511082849,2026-10-03T18:49:25.000Z,8.3,14.1,The Garrison 2,Ubari,Cerrado,Sicilians,Overtaken,Goths,True,Viene de GANAR
+511082849,2026-10-03T18:49:25.000Z,8.3,14.1,The Garrison 2,Ubari,Cerrado,Sicilians,Overtaken,Goths,True,Viene de GANAR
+469595938,2026-04-11T14:20:37.000Z,6.7,11.4,Torneo Brasil (BD),Lençóis Maranhenses v0f,Agua,Burgundians,Ozone,Georgians,True,Game 1 (Inicio de serie)
+469599484,2026-04-11T14:30:13.000Z,15.2,25.8,Torneo Brasil (BD),Sertão v0h,Abierto,Maya,Ozone,Mongols,True,Viene de GANAR
+469604042,2026-04-11T14:49:24.000Z,12.1,20.6,Torneo Brasil (BD),Pantanal v0f,Agua,Tatars,Ozone,Spanish,True,Viene de GANAR
+436860708,2025-11-30T22:07:48.000Z,19.1,32.4,King of the Desert,Arabia,Abierto,Khmer,Prisma09,Jurchens,True,Game 1 (Inicio de serie)
+508447863,2026-09-22T15:58:25.000Z,7.5,12.8,The Garrison 2,Chaos Pit,Caótico,Mapuche,Pume,Magyars,True,Game 1 (Inicio de serie)
+508447863,2026-09-22T15:58:25.000Z,7.5,12.8,The Garrison 2,Chaos Pit,Caótico,Mapuche,Pume,Magyars,True,Viene de GANAR
+508447863,2026-09-22T15:58:25.000Z,7.5,12.8,The Garrison 2,Chaos Pit,Caótico,Mapuche,Pume,Magyars,True,Viene de GANAR
+508447863,2026-09-22T15:58:25.000Z,7.5,12.8,The Garrison 2,Chaos Pit,Caótico,Mapuche,Pume,Magyars,True,Viene de GANAR
+508450757,2026-09-22T16:07:55.000Z,21.0,35.8,The Garrison 2,Nomad,Caótico,Dravidians,Pume,Koreans,True,Viene de GANAR
+508450757,2026-09-22T16:07:55.000Z,21.0,35.8,The Garrison 2,Nomad,Caótico,Dravidians,Pume,Koreans,True,Viene de GANAR
+508450757,2026-09-22T16:07:55.000Z,21.0,35.8,The Garrison 2,Nomad,Caótico,Dravidians,Pume,Koreans,True,Viene de GANAR
+508450757,2026-09-22T16:07:55.000Z,21.0,35.8,The Garrison 2,Nomad,Caótico,Dravidians,Pume,Koreans,True,Viene de GANAR
+508454934,2026-09-22T16:31:05.000Z,5.8,9.8,The Garrison 2,Ubari,Cerrado,Inca,Pume,Japanese,True,Viene de GANAR
+508454934,2026-09-22T16:31:05.000Z,5.8,9.8,The Garrison 2,Ubari,Cerrado,Inca,Pume,Japanese,True,Viene de GANAR
+508454934,2026-09-22T16:31:05.000Z,5.8,9.8,The Garrison 2,Ubari,Cerrado,Inca,Pume,Japanese,True,Viene de GANAR
+508454934,2026-09-22T16:31:05.000Z,5.8,9.8,The Garrison 2,Ubari,Cerrado,Inca,Pume,Japanese,True,Viene de GANAR
+510751985,2026-10-02T13:44:16.000Z,28.8,48.9,The Garrison 2,King's Hill,Caótico,Khmer,Quảng Trị,Georgians,True,Game 1 (Inicio de serie)
+510751985,2026-10-02T13:44:16.000Z,28.8,48.9,The Garrison 2,King's Hill,Caótico,Khmer,Quảng Trị,Georgians,True,Viene de GANAR
+510751985,2026-10-02T13:44:16.000Z,28.8,48.9,The Garrison 2,King's Hill,Caótico,Khmer,Quảng Trị,Georgians,True,Viene de GANAR
+510751985,2026-10-02T13:44:16.000Z,28.8,48.9,The Garrison 2,King's Hill,Caótico,Khmer,Quảng Trị,Georgians,True,Viene de GANAR
+510758081,2026-10-02T14:15:39.000Z,30.5,51.9,The Garrison 2,Arabia,Abierto,Vietnamese,Quảng Trị,Malay,True,Viene de GANAR
+510758081,2026-10-02T14:15:39.000Z,30.5,51.9,The Garrison 2,Arabia,Abierto,Vietnamese,Quảng Trị,Malay,True,Viene de GANAR
+510758081,2026-10-02T14:15:39.000Z,30.5,51.9,The Garrison 2,Arabia,Abierto,Vietnamese,Quảng Trị,Malay,True,Viene de GANAR
+510758081,2026-10-02T14:15:39.000Z,30.5,51.9,The Garrison 2,Arabia,Abierto,Vietnamese,Quảng Trị,Malay,True,Viene de GANAR
+510764685,2026-10-02T14:49:01.000Z,34.5,58.7,The Garrison 2,Chaos Pit,Caótico,Poles,Quảng Trị,Byzantines,True,Viene de GANAR
+510764685,2026-10-02T14:49:01.000Z,34.5,58.7,The Garrison 2,Chaos Pit,Caótico,Poles,Quảng Trị,Byzantines,True,Viene de GANAR
+510764685,2026-10-02T14:49:01.000Z,34.5,58.7,The Garrison 2,Chaos Pit,Caótico,Poles,Quảng Trị,Byzantines,True,Viene de GANAR
+510764685,2026-10-02T14:49:01.000Z,34.5,58.7,The Garrison 2,Chaos Pit,Caótico,Poles,Quảng Trị,Byzantines,True,Viene de GANAR
+435149197,2025-11-23T16:38:26.000Z,26.6,45.3,Otro Torneo,Nomad,Caótico,Georgians,Running,Lithuanians,True,Game 1 (Inicio de serie)
+435156186,2025-11-23T17:09:15.000Z,11.9,20.2,Otro Torneo,Aquarena,Cerrado,Burgundians,Running,Italians,False,Viene de GANAR
+435160210,2025-11-23T17:25:23.000Z,18.7,31.8,Otro Torneo,Immersion,Agua,Celts,Running,Koreans,True,Viene de PERDER
+435165357,2025-11-23T17:46:30.000Z,26.8,45.6,Otro Torneo,Migration,Agua,Japanese,Running,Portuguese,True,Viene de GANAR
+450822824,2026-01-24T16:03:59.000Z,20.8,35.3,Red Bull Wololo,Loch Ness,Agua,Dravidians,Running,Byzantines,True,Game 1 (Inicio de serie)
+450828766,2026-01-24T16:26:19.000Z,10.8,18.4,Red Bull Wololo,Glacis,Abierto,Romans,Running,Armenians,False,Viene de GANAR
+450832128,2026-01-24T16:40:13.000Z,10.6,18.0,Red Bull Wololo,Hengehold,Abierto,Portuguese,Running,Bengalis,True,Viene de PERDER
+450835506,2026-01-24T16:52:48.000Z,10.7,18.2,Red Bull Wololo,Thames,Agua,Shu,Running,Khitans,True,Viene de GANAR
+455885276,2026-02-13T17:26:04.000Z,7.9,13.5,T90 Titans League,Slopes v2,Abierto,Chinese,Running,Gurjaras,True,Game 1 (Inicio de serie)
+455887429,2026-02-13T17:35:42.000Z,24.2,41.2,T90 Titans League,Dzimbabwe v2,Abierto,Maya,Running,Italians,True,Viene de GANAR
+455892515,2026-02-13T18:01:20.000Z,9.3,15.9,T90 Titans League,High Tides v3,Agua,Persians,Running,Georgians,True,Viene de GANAR
+471668408,2026-04-19T18:27:56.000Z,25.0,42.5,Torneo Brasil (BD),Araucárias v2,Abierto,Berbers,Sitaux,Goths,True,Game 1 (Inicio de serie)
+471676453,2026-04-19T18:54:52.000Z,22.5,38.2,Torneo Brasil (BD),Arena Costeira v1,Cerrado,Wu,Sitaux,Spanish,True,Viene de GANAR
+471683870,2026-04-19T19:20:10.000Z,25.2,42.8,Torneo Brasil (BD),Fernando de Noronha v1,Agua,Dravidians,Sitaux,Armenians,False,Viene de GANAR
+471692243,2026-04-19T19:48:09.000Z,12.0,20.4,Torneo Brasil (BD),Vale da Selva v3,Abierto,Burmese,Sitaux,Jurchens,True,Viene de PERDER
+471696361,2026-04-19T20:02:45.000Z,21.5,36.5,Torneo Brasil (BD),Sertão v2,Abierto,Magyars,Sitaux,Romans,True,Viene de GANAR
+476556225,2026-05-09T17:24:50.000Z,24.4,41.5,Warlords,Basmo,Abierto,Portuguese,Sitaux,Wei,True,Game 1 (Inicio de serie)
+476563369,2026-05-09T17:52:13.000Z,19.2,32.6,Warlords,Border Dispute,Abierto,Mongols,Sitaux,Lithuanians,True,Viene de GANAR
+476568815,2026-05-09T18:15:49.000Z,24.1,40.9,Warlords,Morass,Agua,Sicilians,Sitaux,Japanese,True,Viene de GANAR
+519174910,2026-11-06T18:17:26.000Z,7.0,11.8,SD3 Tournament,Canberra v2,Abierto,Shu,Sitaux,Malay,True,Game 1 (Inicio de serie)
+519174910,2026-11-06T18:17:26.000Z,7.0,11.8,SD3 Tournament,Canberra v2,Abierto,Shu,Sitaux,Malay,True,Viene de GANAR
+519174910,2026-11-06T18:17:26.000Z,7.0,11.8,SD3 Tournament,Canberra v2,Abierto,Shu,Sitaux,Malay,True,Viene de GANAR
+519174910,2026-11-06T18:17:26.000Z,7.0,11.8,SD3 Tournament,Canberra v2,Abierto,Shu,Sitaux,Malay,True,Viene de GANAR
+519176792,2026-11-06T18:25:49.000Z,19.2,32.7,SD3 Tournament,Kerak v3,Cerrado,Romans,Sitaux,Berbers,False,Viene de GANAR
+519176792,2026-11-06T18:25:49.000Z,19.2,32.7,SD3 Tournament,Kerak v3,Cerrado,Romans,Sitaux,Berbers,False,Viene de PERDER
+519176792,2026-11-06T18:25:49.000Z,19.2,32.7,SD3 Tournament,Kerak v3,Cerrado,Romans,Sitaux,Berbers,False,Viene de PERDER
+519176792,2026-11-06T18:25:49.000Z,19.2,32.7,SD3 Tournament,Kerak v3,Cerrado,Romans,Sitaux,Berbers,False,Viene de PERDER
+519181302,2026-11-06T18:47:47.000Z,12.7,21.6,SD3 Tournament,Thin Ice v3,Agua,Japanese,Sitaux,Dravidians,True,Viene de PERDER
+519181302,2026-11-06T18:47:47.000Z,12.7,21.6,SD3 Tournament,Thin Ice v3,Agua,Japanese,Sitaux,Dravidians,True,Viene de GANAR
+519181302,2026-11-06T18:47:47.000Z,12.7,21.6,SD3 Tournament,Thin Ice v3,Agua,Japanese,Sitaux,Dravidians,True,Viene de GANAR
+519181302,2026-11-06T18:47:47.000Z,12.7,21.6,SD3 Tournament,Thin Ice v3,Agua,Japanese,Sitaux,Dravidians,True,Viene de GANAR
+519185508,2026-11-06T19:06:00.000Z,28.8,48.9,SD3 Tournament,Mountain Forward v3,Abierto,Vietnamese,Sitaux,Italians,True,Viene de GANAR
+519185508,2026-11-06T19:06:00.000Z,28.8,48.9,SD3 Tournament,Mountain Forward v3,Abierto,Vietnamese,Sitaux,Italians,True,Viene de GANAR
+519185508,2026-11-06T19:06:00.000Z,28.8,48.9,SD3 Tournament,Mountain Forward v3,Abierto,Vietnamese,Sitaux,Italians,True,Viene de GANAR
+519185508,2026-11-06T19:06:00.000Z,28.8,48.9,SD3 Tournament,Mountain Forward v3,Abierto,Vietnamese,Sitaux,Italians,True,Viene de GANAR
+473093645,2026-04-25T17:36:31.000Z,28.7,48.8,Warlords,Steppe,Abierto,Berbers,Sora Kuma,Georgians,True,Game 1 (Inicio de serie)
+473101544,2026-04-25T18:07:50.000Z,33.4,56.7,Warlords,Basmo,Abierto,Burmese,Sora Kuma,Portuguese,False,Viene de GANAR
+473110734,2026-04-25T18:42:46.000Z,23.9,40.6,Warlords,Kilimanjaro,Abierto,Maya,Sora Kuma,Mapuche,True,Viene de PERDER
+473117764,2026-04-25T19:08:51.000Z,25.6,43.6,Warlords,Te Fiti,Agua,Italians,Sora Kuma,Armenians,False,Viene de GANAR
+473125744,2026-04-25T19:36:29.000Z,7.9,13.4,Warlords,Te Fiti,Agua,Italians,Sora Kuma,Armenians,True,Viene de PERDER
+520454609,2026-11-11T20:45:03.000Z,2.6,4.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,False,Game 1 (Inicio de serie)
+520454609,2026-11-11T20:45:03.000Z,2.6,4.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,False,Viene de PERDER
+520454609,2026-11-11T20:45:03.000Z,2.6,4.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,False,Viene de PERDER
+520454609,2026-11-11T20:45:03.000Z,2.6,4.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,False,Viene de PERDER
+520455445,2026-11-11T20:48:17.000Z,9.6,16.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,True,Viene de PERDER
+520455445,2026-11-11T20:48:17.000Z,9.6,16.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,True,Viene de GANAR
+520455445,2026-11-11T20:48:17.000Z,9.6,16.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,True,Viene de GANAR
+520455445,2026-11-11T20:48:17.000Z,9.6,16.3,GXPL,Nomad,Caótico,Persians,StonePlease,Persians,True,Viene de GANAR
+520674097,2026-11-12T20:48:02.000Z,14.5,24.7,GXPL,MegaRandom2,Caótico,Bengalis,StonePlease,Koreans,True,Game 1 (Inicio de serie)
+520674097,2026-11-12T20:48:02.000Z,14.5,24.7,GXPL,MegaRandom2,Caótico,Bengalis,StonePlease,Koreans,True,Viene de GANAR
+520674097,2026-11-12T20:48:02.000Z,14.5,24.7,GXPL,MegaRandom2,Caótico,Bengalis,StonePlease,Koreans,True,Viene de GANAR
+520674097,2026-11-12T20:48:02.000Z,14.5,24.7,GXPL,MegaRandom2,Caótico,Bengalis,StonePlease,Koreans,True,Viene de GANAR
+440771104,2025-12-17T18:13:29.000Z,17.9,30.5,King of the Desert,Arabia,Abierto,Wu,TaToH,Malians,False,Game 1 (Inicio de serie)
+440776263,2025-12-17T18:34:28.000Z,21.6,36.7,King of the Desert,Arabia,Abierto,Gurjaras,TaToH,Teutons,True,Viene de PERDER
+440780891,2025-12-17T18:58:44.000Z,16.2,27.5,King of the Desert,Arabia,Abierto,Shu,TaToH,Armenians,True,Viene de GANAR
+440785010,2025-12-17T19:17:58.000Z,14.2,24.2,King of the Desert,Arabia,Abierto,Byzantines,TaToH,Tatars,True,Viene de GANAR
+440788310,2025-12-17T19:35:08.000Z,34.3,58.2,King of the Desert,Arabia,Abierto,Saracens,TaToH,Magyars,False,Viene de GANAR
+440796233,2025-12-17T20:16:14.000Z,61.1,103.8,King of the Desert,Arabia,Abierto,Vikings,TaToH,Persians,False,Viene de PERDER
+440811588,2025-12-17T21:24:11.000Z,16.9,28.8,King of the Desert,Arabia,Abierto,Persians,TaToH,Lithuanians,True,Viene de PERDER
+428365712,2025-10-25T10:12:52.000Z,24.0,40.8,LYC,Bedouins,Caótico,Romans,TheViper,Spanish,False,Game 1 (Inicio de serie)
+428369327,2025-10-25T10:39:08.000Z,19.1,32.5,LYC,Comeer,Agua,Japanese,TheViper,Wu,False,Viene de PERDER
+428372427,2025-10-25T11:00:37.000Z,20.9,35.6,LYC,Peccary,Abierto,Bengalis,TheViper,Portuguese,False,Viene de PERDER
+441187128,2025-12-19T16:01:55.000Z,26.6,45.2,King of the Desert,Arabia,Abierto,Malians,TheViper,Slavs,True,Game 1 (Inicio de serie)
+441194194,2025-12-19T16:31:49.000Z,47.4,80.6,King of the Desert,Arabia,Abierto,Wu,TheViper,Georgians,False,Viene de GANAR
+441203676,2025-12-19T17:24:03.000Z,12.1,20.5,King of the Desert,Arabia,Abierto,Jurchens,TheViper,Bengalis,False,Viene de PERDER
+441206760,2025-12-19T17:38:56.000Z,43.2,73.4,King of the Desert,Arabia,Abierto,Koreans,TheViper,Tatars,True,Viene de PERDER
+441215414,2025-12-19T18:24:06.000Z,22.0,37.4,King of the Desert,Arabia,Abierto,Maya,TheViper,Jurchens,True,Viene de GANAR
+441220257,2025-12-19T18:48:20.000Z,47.9,81.5,King of the Desert,Arabia,Abierto,Vikings,TheViper,Gurjaras,False,Viene de GANAR
+441230090,2025-12-19T19:41:01.000Z,19.7,33.5,King of the Desert,Arabia,Abierto,Malay,TheViper,Portuguese,False,Viene de PERDER
+451415833,2026-01-26T17:03:43.000Z,22.4,38.1,Red Bull Wololo,Loch Ness,Agua,Italians,TheViper,Burgundians,False,Game 1 (Inicio de serie)
+451421535,2026-01-26T17:29:54.000Z,12.4,21.0,Red Bull Wololo,Thames,Agua,Vietnamese,TheViper,Maya,True,Viene de PERDER
+451424647,2026-01-26T17:44:47.000Z,9.3,15.9,Red Bull Wololo,Vulpine,Abierto,Cumans,TheViper,Aztecs,False,Viene de GANAR
+451426982,2026-01-26T17:56:34.000Z,17.4,29.6,Red Bull Wololo,Crownwood,Abierto,Wei,TheViper,Khitans,True,Viene de PERDER
+451431047,2026-01-26T18:16:00.000Z,12.0,20.4,Red Bull Wololo,Hengehold,Abierto,Franks,TheViper,Portuguese,True,Viene de GANAR
+451434086,2026-01-26T18:30:19.000Z,25.8,43.9,Red Bull Wololo,Stonefront,Abierto,Saracens,TheViper,Byzantines,False,Viene de GANAR
+451440371,2026-01-26T19:02:28.000Z,31.1,52.9,Red Bull Wololo,Glacis,Abierto,Dravidians,TheViper,Persians,True,Viene de PERDER
+467133698,2026-04-01T12:37:05.000Z,45.1,76.7,Red Bull Wololo,Crownwood,Abierto,Vietnamese,TheViper,Magyars,False,Game 1 (Inicio de serie)
+467141722,2026-04-01T13:25:28.000Z,17.6,30.0,Red Bull Wololo,Blue Wells,Abierto,Japanese,TheViper,Dravidians,False,Viene de PERDER
+467144914,2026-04-01T13:46:50.000Z,10.2,17.4,Red Bull Wololo,Thames,Agua,Persians,TheViper,Portuguese,True,Viene de PERDER
+467146811,2026-04-01T13:58:43.000Z,22.6,38.5,Red Bull Wololo,Loch Ness,Agua,Vikings,TheViper,Italians,True,Viene de GANAR
+467150763,2026-04-01T14:25:21.000Z,15.3,26.0,Red Bull Wololo,Hengehold,Abierto,Romans,TheViper,Cumans,False,Viene de GANAR
+489814353,2026-07-03T16:58:49.000Z,18.5,31.5,Torneo Brasil (BD),Arena Costeira BD,Cerrado,Wu,TheViper,Armenians,True,Game 1 (Inicio de serie)
+489818853,2026-07-03T17:21:27.000Z,31.6,53.7,Torneo Brasil (BD),Pantanal BD,Agua,Berbers,TheViper,Burgundians,False,Viene de GANAR
+489825285,2026-07-03T17:56:57.000Z,21.4,36.3,Torneo Brasil (BD),Serra dos Carajás BD,Abierto,Portuguese,TheViper,Gurjaras,True,Viene de PERDER
+508664300,2026-09-23T15:18:37.000Z,25.2,42.8,SD3 Tournament,Holy Hollow v0b,Agua,Spanish,TheViper,Shu,False,Game 1 (Inicio de serie)
+508664300,2026-09-23T15:18:37.000Z,25.2,42.8,SD3 Tournament,Holy Hollow v0b,Agua,Spanish,TheViper,Shu,False,Viene de PERDER
+508664300,2026-09-23T15:18:37.000Z,25.2,42.8,SD3 Tournament,Holy Hollow v0b,Agua,Spanish,TheViper,Shu,False,Viene de PERDER
+508664300,2026-09-23T15:18:37.000Z,25.2,42.8,SD3 Tournament,Holy Hollow v0b,Agua,Spanish,TheViper,Shu,False,Viene de PERDER
+508669832,2026-09-23T15:50:07.000Z,12.2,20.8,SD3 Tournament,Kerak v0a,Cerrado,Hindustanis,TheViper,Bengalis,True,Viene de PERDER
+508669832,2026-09-23T15:50:07.000Z,12.2,20.8,SD3 Tournament,Kerak v0a,Cerrado,Hindustanis,TheViper,Bengalis,True,Viene de GANAR
+508669832,2026-09-23T15:50:07.000Z,12.2,20.8,SD3 Tournament,Kerak v0a,Cerrado,Hindustanis,TheViper,Bengalis,True,Viene de GANAR
+508669832,2026-09-23T15:50:07.000Z,12.2,20.8,SD3 Tournament,Kerak v0a,Cerrado,Hindustanis,TheViper,Bengalis,True,Viene de GANAR
+508673417,2026-09-23T16:05:46.000Z,11.8,20.1,SD3 Tournament,Mesa Verde v0a,Cerrado,Turks,TheViper,Muisca,True,Viene de GANAR
+508673417,2026-09-23T16:05:46.000Z,11.8,20.1,SD3 Tournament,Mesa Verde v0a,Cerrado,Turks,TheViper,Muisca,True,Viene de GANAR
+508673417,2026-09-23T16:05:46.000Z,11.8,20.1,SD3 Tournament,Mesa Verde v0a,Cerrado,Turks,TheViper,Muisca,True,Viene de GANAR
+508673417,2026-09-23T16:05:46.000Z,11.8,20.1,SD3 Tournament,Mesa Verde v0a,Cerrado,Turks,TheViper,Muisca,True,Viene de GANAR
+508676172,2026-09-23T16:19:29.000Z,12.5,21.3,SD3 Tournament,Monkey Island v0b,Agua,Varangians,TheViper,Teutons,True,Viene de GANAR
+508676172,2026-09-23T16:19:29.000Z,12.5,21.3,SD3 Tournament,Monkey Island v0b,Agua,Varangians,TheViper,Teutons,True,Viene de GANAR
+508676172,2026-09-23T16:19:29.000Z,12.5,21.3,SD3 Tournament,Monkey Island v0b,Agua,Varangians,TheViper,Teutons,True,Viene de GANAR
+508676172,2026-09-23T16:19:29.000Z,12.5,21.3,SD3 Tournament,Monkey Island v0b,Agua,Varangians,TheViper,Teutons,True,Viene de GANAR
+508679117,2026-09-23T16:36:13.000Z,16.8,28.6,SD3 Tournament,Mountain Forward v0b,Abierto,Persians,TheViper,Mongols,False,Viene de GANAR
+508679117,2026-09-23T16:36:13.000Z,16.8,28.6,SD3 Tournament,Mountain Forward v0b,Abierto,Persians,TheViper,Mongols,False,Viene de PERDER
+508679117,2026-09-23T16:36:13.000Z,16.8,28.6,SD3 Tournament,Mountain Forward v0b,Abierto,Persians,TheViper,Mongols,False,Viene de PERDER
+508679117,2026-09-23T16:36:13.000Z,16.8,28.6,SD3 Tournament,Mountain Forward v0b,Abierto,Persians,TheViper,Mongols,False,Viene de PERDER
+519713294,2026-11-08T17:17:02.000Z,34.3,58.3,SD3 Tournament,Mesa Verde v2,Cerrado,Portuguese,TheViper,Teutons,True,Game 1 (Inicio de serie)
+519713294,2026-11-08T17:17:02.000Z,34.3,58.3,SD3 Tournament,Mesa Verde v2,Cerrado,Portuguese,TheViper,Teutons,True,Viene de GANAR
+519713294,2026-11-08T17:17:02.000Z,34.3,58.3,SD3 Tournament,Mesa Verde v2,Cerrado,Portuguese,TheViper,Teutons,True,Viene de GANAR
+519713294,2026-11-08T17:17:02.000Z,34.3,58.3,SD3 Tournament,Mesa Verde v2,Cerrado,Portuguese,TheViper,Teutons,True,Viene de GANAR
+519721478,2026-11-08T17:54:20.000Z,20.8,35.3,SD3 Tournament,Arena v1,Cerrado,Bohemians,TheViper,Spanish,True,Viene de GANAR
+519721478,2026-11-08T17:54:20.000Z,20.8,35.3,SD3 Tournament,Arena v1,Cerrado,Bohemians,TheViper,Spanish,True,Viene de GANAR
+519721478,2026-11-08T17:54:20.000Z,20.8,35.3,SD3 Tournament,Arena v1,Cerrado,Bohemians,TheViper,Spanish,True,Viene de GANAR
+519721478,2026-11-08T17:54:20.000Z,20.8,35.3,SD3 Tournament,Arena v1,Cerrado,Bohemians,TheViper,Spanish,True,Viene de GANAR
+519726983,2026-11-08T18:17:12.000Z,8.1,13.8,SD3 Tournament,Thin Ice v3,Agua,Japanese,TheViper,Inca,True,Viene de GANAR
+519726983,2026-11-08T18:17:12.000Z,8.1,13.8,SD3 Tournament,Thin Ice v3,Agua,Japanese,TheViper,Inca,True,Viene de GANAR
+519726983,2026-11-08T18:17:12.000Z,8.1,13.8,SD3 Tournament,Thin Ice v3,Agua,Japanese,TheViper,Inca,True,Viene de GANAR
+519726983,2026-11-08T18:17:12.000Z,8.1,13.8,SD3 Tournament,Thin Ice v3,Agua,Japanese,TheViper,Inca,True,Viene de GANAR
+519729375,2026-11-08T18:28:27.000Z,15.6,26.4,SD3 Tournament,Mauerfall v1,Cerrado,Georgians,TheViper,Mapuche,False,Viene de GANAR
+519729375,2026-11-08T18:28:27.000Z,15.6,26.4,SD3 Tournament,Mauerfall v1,Cerrado,Georgians,TheViper,Mapuche,False,Viene de PERDER
+519729375,2026-11-08T18:28:27.000Z,15.6,26.4,SD3 Tournament,Mauerfall v1,Cerrado,Georgians,TheViper,Mapuche,False,Viene de PERDER
+519729375,2026-11-08T18:28:27.000Z,15.6,26.4,SD3 Tournament,Mauerfall v1,Cerrado,Georgians,TheViper,Mapuche,False,Viene de PERDER
+519733881,2026-11-08T18:48:04.000Z,24.6,41.7,SD3 Tournament,Hideout v1,Cerrado,Bengalis,TheViper,Malay,False,Viene de PERDER
+519733881,2026-11-08T18:48:04.000Z,24.6,41.7,SD3 Tournament,Hideout v1,Cerrado,Bengalis,TheViper,Malay,False,Viene de PERDER
+519733881,2026-11-08T18:48:04.000Z,24.6,41.7,SD3 Tournament,Hideout v1,Cerrado,Bengalis,TheViper,Malay,False,Viene de PERDER
+519733881,2026-11-08T18:48:04.000Z,24.6,41.7,SD3 Tournament,Hideout v1,Cerrado,Bengalis,TheViper,Malay,False,Viene de PERDER
+519741041,2026-11-08T19:15:13.000Z,17.9,30.4,SD3 Tournament,Kerak v3,Cerrado,Khmer,TheViper,Goths,True,Viene de PERDER
+519741041,2026-11-08T19:15:13.000Z,17.9,30.4,SD3 Tournament,Kerak v3,Cerrado,Khmer,TheViper,Goths,True,Viene de GANAR
+519741041,2026-11-08T19:15:13.000Z,17.9,30.4,SD3 Tournament,Kerak v3,Cerrado,Khmer,TheViper,Goths,True,Viene de GANAR
+519741041,2026-11-08T19:15:13.000Z,17.9,30.4,SD3 Tournament,Kerak v3,Cerrado,Khmer,TheViper,Goths,True,Viene de GANAR
+513909902,2026-10-15T21:42:11.000Z,3.2,5.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,False,Game 1 (Inicio de serie)
+513909902,2026-10-15T21:42:11.000Z,3.2,5.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,False,Viene de PERDER
+513909902,2026-10-15T21:42:11.000Z,3.2,5.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,False,Viene de PERDER
+513909902,2026-10-15T21:42:11.000Z,3.2,5.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,False,Viene de PERDER
+513910775,2026-10-15T21:45:52.000Z,18.5,31.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,True,Viene de PERDER
+513910775,2026-10-15T21:45:52.000Z,18.5,31.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,True,Viene de GANAR
+513910775,2026-10-15T21:45:52.000Z,18.5,31.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,True,Viene de GANAR
+513910775,2026-10-15T21:45:52.000Z,18.5,31.4,SD3 Tournament,Canberra v1,Abierto,Armenians,ThunderboltX,Byzantines,True,Viene de GANAR
+513913993,2026-10-15T22:05:58.000Z,20.0,34.0,SD3 Tournament,Arena v1,Cerrado,Burmese,ThunderboltX,Portuguese,True,Viene de GANAR
+513913993,2026-10-15T22:05:58.000Z,20.0,34.0,SD3 Tournament,Arena v1,Cerrado,Burmese,ThunderboltX,Portuguese,True,Viene de GANAR
+513913993,2026-10-15T22:05:58.000Z,20.0,34.0,SD3 Tournament,Arena v1,Cerrado,Burmese,ThunderboltX,Portuguese,True,Viene de GANAR
+513913993,2026-10-15T22:05:58.000Z,20.0,34.0,SD3 Tournament,Arena v1,Cerrado,Burmese,ThunderboltX,Portuguese,True,Viene de GANAR
+513917521,2026-10-15T22:28:14.000Z,18.5,31.4,SD3 Tournament,Holy Hollow v2,Agua,Tupi,ThunderboltX,Spanish,True,Viene de GANAR
+513917521,2026-10-15T22:28:14.000Z,18.5,31.4,SD3 Tournament,Holy Hollow v2,Agua,Tupi,ThunderboltX,Spanish,True,Viene de GANAR
+513917521,2026-10-15T22:28:14.000Z,18.5,31.4,SD3 Tournament,Holy Hollow v2,Agua,Tupi,ThunderboltX,Spanish,True,Viene de GANAR
+513917521,2026-10-15T22:28:14.000Z,18.5,31.4,SD3 Tournament,Holy Hollow v2,Agua,Tupi,ThunderboltX,Spanish,True,Viene de GANAR
+433989685,2025-11-18T16:16:09.000Z,19.8,33.6,Otro Torneo,Shoals,Agua,Mongols,Villese,Italians,True,Game 1 (Inicio de serie)
+433993496,2025-11-18T16:38:33.000Z,10.9,18.6,Otro Torneo,Nomad,Caótico,Malians,Villese,Koreans,True,Viene de GANAR
+433995720,2025-11-18T16:51:23.000Z,16.5,28.0,Otro Torneo,Migration,Agua,Khitans,Villese,Hindustanis,True,Viene de GANAR
+469928846,2026-04-12T16:26:27.000Z,29.6,50.4,Torneo Brasil (BD),Vale da Selva v0e,Abierto,Britons,Yo,Shu,True,Game 1 (Inicio de serie)
+469937768,2026-04-12T16:59:39.000Z,30.1,51.2,Torneo Brasil (BD),Serra dos Carajás v0c,Abierto,Mongols,Yo,Tatars,False,Viene de GANAR
+469946902,2026-04-12T17:32:47.000Z,18.7,31.7,Torneo Brasil (BD),Monte Pascoal v0f,Abierto,Vikings,Yo,Chinese,True,Viene de PERDER
+469952994,2026-04-12T17:55:09.000Z,24.0,40.9,Torneo Brasil (BD),Lençóis Maranhenses v0f,Agua,Lithuanians,Yo,Wu,False,Viene de GANAR
+469960779,2026-04-12T18:22:54.000Z,32.2,54.7,Torneo Brasil (BD),Arena Costeira v0c,Cerrado,Malay,Yo,Portuguese,False,Viene de PERDER
+469970969,2026-04-12T18:59:51.000Z,33.5,56.9,Torneo Brasil (BD),Sertão v0h,Abierto,Jurchens,Yo,Romans,False,Viene de PERDER
+490042462,2026-07-04T15:58:41.000Z,26.2,44.5,Torneo Brasil (BD),Arena Costeira BD,Cerrado,Wu,Yo,Muisca,False,Game 1 (Inicio de serie)
+490049321,2026-07-04T16:28:20.000Z,39.1,66.4,Torneo Brasil (BD),Lençóis Maranhenses BD,Agua,Persians,Yo,Celts,False,Viene de PERDER
+490058668,2026-07-04T17:13:53.000Z,19.4,33.0,Torneo Brasil (BD),Pantanal BD,Agua,Chinese,Yo,Bohemians,True,Viene de PERDER
+490063936,2026-07-04T17:42:37.000Z,18.3,31.1,Torneo Brasil (BD),Fernando de Noronha BD,Agua,Malay,Yo,Vikings,False,Viene de GANAR
+509649018,2026-09-27T15:30:38.000Z,17.5,29.7,The Garrison 2,Chaos Pit,Caótico,Khmer,Yo,Poles,False,Game 1 (Inicio de serie)
+509649018,2026-09-27T15:30:38.000Z,17.5,29.7,The Garrison 2,Chaos Pit,Caótico,Khmer,Yo,Poles,False,Viene de PERDER
+509649018,2026-09-27T15:30:38.000Z,17.5,29.7,The Garrison 2,Chaos Pit,Caótico,Khmer,Yo,Poles,False,Viene de PERDER
+509649018,2026-09-27T15:30:38.000Z,17.5,29.7,The Garrison 2,Chaos Pit,Caótico,Khmer,Yo,Poles,False,Viene de PERDER
+509654496,2026-09-27T15:51:08.000Z,18.0,30.5,The Garrison 2,Arabia,Abierto,Persians,Yo,Vietnamese,True,Viene de PERDER
+509654496,2026-09-27T15:51:08.000Z,18.0,30.5,The Garrison 2,Arabia,Abierto,Persians,Yo,Vietnamese,True,Viene de GANAR
+509654496,2026-09-27T15:51:08.000Z,18.0,30.5,The Garrison 2,Arabia,Abierto,Persians,Yo,Vietnamese,True,Viene de GANAR
+509654496,2026-09-27T15:51:08.000Z,18.0,30.5,The Garrison 2,Arabia,Abierto,Persians,Yo,Vietnamese,True,Viene de GANAR
+509660370,2026-09-27T16:13:52.000Z,24.2,41.2,The Garrison 2,Nomad,Caótico,Italians,Yo,Bengalis,True,Viene de GANAR
+509660370,2026-09-27T16:13:52.000Z,24.2,41.2,The Garrison 2,Nomad,Caótico,Italians,Yo,Bengalis,True,Viene de GANAR
+509660370,2026-09-27T16:13:52.000Z,24.2,41.2,The Garrison 2,Nomad,Caótico,Italians,Yo,Bengalis,True,Viene de GANAR
+509660370,2026-09-27T16:13:52.000Z,24.2,41.2,The Garrison 2,Nomad,Caótico,Italians,Yo,Bengalis,True,Viene de GANAR
+509666416,2026-09-27T16:41:55.000Z,9.8,16.7,The Garrison 2,Chandalar Lake,Agua,Dravidians,Yo,Armenians,True,Viene de GANAR
+509666416,2026-09-27T16:41:55.000Z,9.8,16.7,The Garrison 2,Chandalar Lake,Agua,Dravidians,Yo,Armenians,True,Viene de GANAR
+509666416,2026-09-27T16:41:55.000Z,9.8,16.7,The Garrison 2,Chandalar Lake,Agua,Dravidians,Yo,Armenians,True,Viene de GANAR
+509666416,2026-09-27T16:41:55.000Z,9.8,16.7,The Garrison 2,Chandalar Lake,Agua,Dravidians,Yo,Armenians,True,Viene de GANAR
+509669872,2026-09-27T16:54:29.000Z,27.9,47.4,The Garrison 2,Altstadt,Abierto,Bohemians,Yo,Portuguese,False,Viene de GANAR
+509669872,2026-09-27T16:54:29.000Z,27.9,47.4,The Garrison 2,Altstadt,Abierto,Bohemians,Yo,Portuguese,False,Viene de PERDER
+509669872,2026-09-27T16:54:29.000Z,27.9,47.4,The Garrison 2,Altstadt,Abierto,Bohemians,Yo,Portuguese,False,Viene de PERDER
+509669872,2026-09-27T16:54:29.000Z,27.9,47.4,The Garrison 2,Altstadt,Abierto,Bohemians,Yo,Portuguese,False,Viene de PERDER
+509677659,2026-09-27T17:25:04.000Z,31.2,53.1,The Garrison 2,King's Hill,Caótico,Hindustanis,Yo,Georgians,False,Viene de PERDER
+509677659,2026-09-27T17:25:04.000Z,31.2,53.1,The Garrison 2,King's Hill,Caótico,Hindustanis,Yo,Georgians,False,Viene de PERDER
+509677659,2026-09-27T17:25:04.000Z,31.2,53.1,The Garrison 2,King's Hill,Caótico,Hindustanis,Yo,Georgians,False,Viene de PERDER
+509677659,2026-09-27T17:25:04.000Z,31.2,53.1,The Garrison 2,King's Hill,Caótico,Hindustanis,Yo,Georgians,False,Viene de PERDER
+509685655,2026-09-27T18:00:12.000Z,22.2,37.7,The Garrison 2,Tidepool,Agua,Vikings,Yo,Huns,False,Viene de PERDER
+509685655,2026-09-27T18:00:12.000Z,22.2,37.7,The Garrison 2,Tidepool,Agua,Vikings,Yo,Huns,False,Viene de PERDER
+509685655,2026-09-27T18:00:12.000Z,22.2,37.7,The Garrison 2,Tidepool,Agua,Vikings,Yo,Huns,False,Viene de PERDER
+509685655,2026-09-27T18:00:12.000Z,22.2,37.7,The Garrison 2,Tidepool,Agua,Vikings,Yo,Huns,False,Viene de PERDER
+438109840,2025-12-06T16:00:25.000Z,26.9,45.7,King of the Desert,Arabia,Abierto,Byzantines,Youpudding,Georgians,True,Game 1 (Inicio de serie)
+438116977,2025-12-06T16:30:17.000Z,12.0,20.3,King of the Desert,Arabia,Abierto,Chinese,Youpudding,Koreans,True,Viene de GANAR
+438120308,2025-12-06T16:44:19.000Z,25.3,43.0,King of the Desert,Arabia,Abierto,Vikings,Youpudding,Wei,True,Viene de GANAR

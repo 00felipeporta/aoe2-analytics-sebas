@@ -1,0 +1,731 @@
+import base64  # Permite codificar imágenes PNG/JPG en texto base64 para incrustarlas en HTML
+from pathlib import Path  # Permite verificar rutas de archivos de forma multiplataforma
+import numpy as np  # Permite calcular desplazamientos (jitter) para evitar solapamientos
+import pandas as pd  # Permite cargar, filtrar y manipular el dataset de partidas
+import plotly.express as px  # Permite crear gráficos interactivos exploratorios
+import plotly.graph_objects as go  # Permite construir gráficos avanzados con capas y anotaciones
+import streamlit as st  # Framework para construir la aplicación web interactiva
+from sklearn.ensemble import RandomForestClassifier  # Modelo predictivo para el simulador en vivo
+
+# Configuración inicial de la página en modo ancho
+st.set_page_config(page_title="AoE2 Analytics | Sebastian", page_icon="⚔️", layout="wide")
+
+# Lista limpia de vistas (sin emojis) y estado inicial vinculado por 'key'
+SECCIONES = ["Inicio", "Draft & Matchups", "Fases & Series", "Simulador Predictivo (ML)"]
+if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
+    st.session_state["vista_activa"] = "Inicio"
+
+
+# Callback para cambiar de sección desde los botones de la portada en un solo renderizado
+def ir_a_vista(nombre_vista):
+    st.session_state["vista_activa"] = nombre_vista
+
+
+# Inyección de CSS: fondo negro obsidiana, barra de navegación anclada, tarjetas cuadradas y footer
+st.markdown(
+    """
+    <style>
+    /* Fondo principal negro obsidiana con textura de puntos sutiles */
+    .stApp {
+        background-color: #0B0E14;
+        background-image: radial-gradient(#1E293B 1.2px, transparent 1.2px);
+        background-size: 22px 22px;
+        color: #F1F5F9;
+    }
+    /* Tipografía blanca / gris clara de alto contraste en toda la interfaz */
+    label, .stMarkdown p, .stSelectbox label, .stSlider label, h1, h2, h3, h4 {
+        color: #F1F5F9 !important;
+    }
+    /* Barra lateral oscura con borde divisor sobrio */
+    section[data-testid="stSidebar"] {
+        background-color: #0F141F;
+        border-right: 1px solid #1E293B;
+    }
+    section[data-testid="stSidebar"] * {
+        color: #E2E8F0 !important;
+    }
+    /* Botones de filtro y navegación (st.pills) en azul/celeste sobrio */
+    button[kind="pillsActive"] {
+        background-color: #0284C7 !important;
+        border-color: #38BDF8 !important;
+        color: #FFFFFF !important;
+        font-size: 1.08rem !important;
+        font-weight: 700 !important;
+        padding: 8px 18px !important;
+    }
+    button[kind="pills"] {
+        background-color: #161E2E !important;
+        border-color: #334155 !important;
+        color: #CBD5E1 !important;
+        font-size: 1.08rem !important;
+        font-weight: 600 !important;
+        padding: 8px 18px !important;
+    }
+    /* Barra superior de navegación anclada (sticky) al hacer scroll */
+    div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
+        position: sticky;
+        top: 2.85rem;
+        z-index: 999;
+        background-color: rgba(11, 14, 20, 0.96);
+        backdrop-filter: blur(6px);
+        padding: 8px 4px 6px 4px;
+        border-bottom: 1px solid #26334D;
+    }
+    /* Tarjeta ejecutiva de encabezado */
+    .summary-card {
+        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+        border: 1px solid #26334D;
+        border-left: 4px solid #38BDF8;
+        border-radius: 10px;
+        padding: 16px 22px;
+        margin-top: 8px;
+        margin-bottom: 16px;
+    }
+    .summary-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        margin-bottom: 6px;
+    }
+    .summary-text {
+        font-size: 0.95rem;
+        color: #CBD5E1;
+        line-height: 1.55;
+        margin-bottom: 8px;
+    }
+    /* Tarjetas de presentación en la portada con imágenes cuadradas de igual altura */
+    .home-card {
+        background-color: #131B2B;
+        border: 1px solid #26334D;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .square-img-box {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        background-color: #0B0E14;
+        border: 1px solid #1E293B;
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+    .square-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    .home-card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #38BDF8;
+        margin-bottom: 6px;
+    }
+    .home-card-desc {
+        font-size: 0.88rem;
+        color: #CBD5E1;
+        line-height: 1.45;
+        min-height: 62px;
+    }
+    /* Tarjetas de KPIs compactas */
+    div[data-testid="stMetric"] {
+        background-color: #131B2B;
+        border: 1px solid #26334D;
+        padding: 10px 14px;
+        border-radius: 8px;
+    }
+    div[data-testid="stMetricLabel"] p {
+        color: #94A3B8 !important;
+        font-size: 0.85rem !important;
+    }
+    div[data-testid="stMetricValue"] div {
+        color: #F8FAFC !important;
+        font-size: 1.65rem !important;
+    }
+    /* Pie de página alineado abajo a la derecha */
+    .footer-box {
+        margin-top: 38px;
+        padding-top: 12px;
+        border-top: 1px solid #1E293B;
+        text-align: right;
+        font-size: 0.85rem;
+        color: #94A3B8;
+    }
+    .footer-box a {
+        color: #38BDF8;
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .footer-box a:hover {
+        text-decoration: underline;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+
+# Convierte una imagen local (de 'caras/' o 'screenshots/') a base64 para incrustarla en HTML
+@st.cache_data
+def cargar_imagen_base64(carpeta, nombre_base):
+    for ext in [".png", ".jpg", ".jpeg"]:
+        ruta = Path(carpeta) / f"{nombre_base}{ext}"
+        if ruta.exists():
+            datos = ruta.read_bytes()
+            mime = "image/png" if ext == ".png" else "image/jpeg"
+            b64 = base64.b64encode(datos).decode("utf-8")
+            return f"data:{mime};base64,{b64}"
+    return None
+
+
+# Carga el dataset procesado con caché y calcula columnas auxiliares de fecha y fase
+@st.cache_data
+def cargar_datos():
+    df = pd.read_csv("data/processed/sebas_tournament_clean.csv")
+    df["fecha_dt"] = pd.to_datetime(df["started_at"])
+    bins = [0, 25, 40, 60, 999]
+    labels = ["1. Early (<25m)", "2. Mid / Castillos (25-40m)", "3. Late / Imperial (40-60m)", "4. Post-Imp (>60m)"]
+    df["fase_partida"] = pd.cut(df["min_juego"], bins=bins, labels=labels)
+    return df
+
+
+# Entrena el modelo Random Forest en caché para alimentar el simulador en vivo
+@st.cache_resource
+def entrenar_simulador(df):
+    top_sebas = df["civ_sebas"].value_counts()[lambda x: x >= 10].index
+    top_rival = df["civ_rival"].value_counts()[lambda x: x >= 10].index
+    df_ml = df.copy()
+    df_ml["civ_sebas_clean"] = df_ml["civ_sebas"].where(df_ml["civ_sebas"].isin(top_sebas), "Otras")
+    df_ml["civ_rival_clean"] = df_ml["civ_rival"].where(df_ml["civ_rival"].isin(top_rival), "Otras")
+
+    features = ["arquetipo_mapa", "min_juego", "contexto_serie", "civ_sebas_clean", "civ_rival_clean"]
+    X = pd.get_dummies(df_ml[features], drop_first=False)
+    y = df_ml["gano_sebas"].astype(int)
+
+    modelo = RandomForestClassifier(n_estimators=200, max_depth=6, random_state=42)
+    modelo.fit(X, y)
+    return modelo, X.columns, sorted(top_sebas), sorted(top_rival)
+
+
+df = cargar_datos()
+modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simulador(df)
+
+# Calcula el rango de fechas exacto del historial cargado
+fecha_inicio = df["fecha_dt"].min().strftime("%d/%m/%Y")
+fecha_fin = df["fecha_dt"].max().strftime("%d/%m/%Y")
+
+# --- BARRA DE NAVEGACIÓN SUPERIOR VINCULADA DIRECTAMENTE AL ESTADO ---
+st.pills(
+    "Navegación principal",
+    options=SECCIONES,
+    key="vista_activa",
+    selection_mode="single",
+    label_visibility="collapsed",
+)
+
+# Si el usuario vuelve a hacer clic sobre la pestaña ya activa y se desmarca, la mantiene activa
+if not st.session_state["vista_activa"]:
+    st.session_state["vista_activa"] = "Inicio"
+
+vista_actual = st.session_state["vista_activa"]
+
+# --- CONTROL DE BARRA LATERAL: OCULTA EN INICIO, ACTIVA EN SECCIONES DE ANÁLISIS ---
+if vista_actual == "Inicio":
+    st.markdown("<style>section[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
+    df_filtrado = df.copy()
+else:
+    st.sidebar.markdown("### Filtros")
+    st.sidebar.caption("Activá o desactivá categorías con un clic:")
+
+    arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
+    arquetipos_sel = st.sidebar.pills(
+        "Arquetipo de Mapa:",
+        options=arquetipos_disponibles,
+        default=arquetipos_disponibles,
+        selection_mode="multi",
+    )
+
+    torneos_disponibles = sorted(df["torneo"].unique())
+    torneos_sel = st.sidebar.pills(
+        "Torneo / Circuito:",
+        options=torneos_disponibles,
+        default=torneos_disponibles,
+        selection_mode="multi",
+    )
+
+    st.sidebar.divider()
+    min_partidas_civ = st.sidebar.slider("Mínimo de partidas por civilización:", min_value=1, max_value=15, value=5)
+
+    # Filtra el DataFrame según los botones seleccionados
+    df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
+
+
+# Renderiza únicamente los KPIs en las secciones exploratorias (el banner ya está en Inicio)
+def render_kpis():
+    st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
+    c1, c2, c3, c4 = st.columns(4)
+    total_p = len(df_filtrado)
+    wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if total_p > 0 else 0.0
+    duracion_med = df_filtrado["min_juego"].median() if total_p > 0 else 0.0
+    rivales_unicos = df_filtrado["rival"].nunique()
+
+    c1.metric("Partidas Seleccionadas", f"{total_p}")
+    c2.metric("Win Rate en Selección", f"{wr_actual:.1f}%")
+    c3.metric("Duración Mediana (In-Game)", f"{duracion_med:.1f} min")
+    c4.metric("Rivales Pro Enfrentados", f"{rivales_unicos}")
+    return wr_actual
+
+
+# Paleta de colores bien diferenciados para las 4 curvas de arquetipos
+PALETA_ARQUETIPOS = {
+    "Abierto": "#FF6B6B",   # Rojo coral
+    "Agua": "#38BDF8",      # Celeste vibrante
+    "Cerrado": "#FFD166",   # Amarillo dorado
+    "Caótico": "#A78BFA",   # Violeta claro
+}
+
+# Contenedor con key dinámica por pestaña: fuerza un desmontaje limpio y evita parpadeos entre gráficos
+with st.container(key=f"contenedor_{vista_actual}"):
+    # ==============================================================================
+    # VISTA 0: PORTADA DE INICIO ESTÁTICA Y ACCESO VISUAL A CADA SECCIÓN
+    # ==============================================================================
+    if vista_actual == "Inicio":
+        st.markdown(
+            f"""
+            <div class="summary-card">
+                <div class="summary-title">Age of Empires II - Competitive Analytics — Player: Sebastian (ID: 2783660)</div>
+                <p class="summary-text">
+                    Scouting táctico sobre <b style="color:#FFFFFF;">{len(df)} partidas competitivas 1v1</b> del jugador 
+                    <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores registrados en Liquipedia— 
+                    disputadas entre el <b style="color:#38BDF8;">{fecha_inicio}</b> y el <b style="color:#38BDF8;">{fecha_fin}</b>.
+                </p>
+                <p class="summary-text">
+                    Este proyecto fue diseñado para proveer datos objetivos y visualizaciones interactivas que permitan identificar 
+                    patrones ocultos, fortalezas y debilidades estratégicas, maximizando el impacto de los entrenamientos y el rendimiento 
+                    en series competitivas. Se analizan variables clave como la <b style="color:#FFFFFF;">civilización propia y del rival</b>, 
+                    el <b style="color:#FFFFFF;">arquetipo de mapa</b> (Abierto, Agua, Cerrado y Caótico), la <b style="color:#FFFFFF;">duración in-game</b> 
+                    y el <b style="color:#FFFFFF;">momentum en series</b> (impacto tras ganar o perder el mapa previo), y un <b style="color:#FFFFFF;">
+                    Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
+                </p>
+                <p class="summary-text" style="margin-bottom:0;">
+                    <b style="color:#CBD5E1;">Arquitectura Técnica:</b> Extracción automatizada desde la API de <i>AoE2 Companion</i> con 
+                    <b>Python</b>, modelado relacional y cálculo estadístico en <b>PostgreSQL</b>, 
+                    entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva con <b>Plotly</b> y <b>Streamlit</b>.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        st.markdown("### Explorá las Herramientas del Proyecto")
+
+        # Define las 3 tarjetas de acceso directo con sus capturas de 'screenshots/'
+        tarjetas_inicio = [
+            {
+                "img": "pest1",
+                "titulo": "Draft & Matchups",
+                "desc": "Matriz interactiva de rendimiento por civilización propia (volumen vs. win rate) y efectividad frente a cada civilización rival según el tipo de mapa y torneo.",
+                "destino": "Draft & Matchups",
+                "boton": "Ir a Draft & Matchups →",
+            },
+            {
+                "img": "pest2",
+                "titulo": "Fases & Series",
+                "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del efecto momentum vs. caída tras derrota en series.",
+                "destino": "Fases & Series",
+                "boton": "Ir a Fases & Series →",
+            },
+            {
+                "img": "pest3",
+                "titulo": "Simulador Predictivo (ML)",
+                "desc": "Configurá civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para estimar en vivo la probabilidad de victoria con Random Forest.",
+                "destino": "Simulador Predictivo (ML)",
+                "boton": "Abrir Simulador ML →",
+            },
+        ]
+
+        cols_cards = st.columns(3)
+        for col, card in zip(cols_cards, tarjetas_inicio):
+            with col:
+                img_uri = cargar_imagen_base64("screenshots", card["img"])
+                img_tag = (
+                    f'<img src="{img_uri}" alt="{card["titulo"]}">'
+                    if img_uri
+                    else f'<span style="color:#64748B;">Vista previa ({card["img"]}.png)</span>'
+                )
+                st.markdown(
+                    f"""
+                    <div class="home-card">
+                        <div class="square-img-box">{img_tag}</div>
+                        <div class="home-card-title">{card["titulo"]}</div>
+                        <div class="home-card-desc">{card["desc"]}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.button(
+                    card["boton"],
+                    key=f"btn_{card['img']}",
+                    use_container_width=True,
+                    on_click=ir_a_vista,
+                    args=(card["destino"],),
+                )
+
+    # ==============================================================================
+    # VISTA 1: MATRIZ DE CIVILIZACIONES Y RIVALES
+    # ==============================================================================
+    elif vista_actual == "Draft & Matchups":
+        wr_actual = render_kpis()
+
+        if df_filtrado.empty:
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de la izquierda.")
+        else:
+            st.subheader("Rendimiento de Civilizaciones según Contexto Seleccionado")
+
+            civ_stats = (
+                df_filtrado.groupby("civ_sebas")
+                .agg(partidas=("match_id", "count"), victorias=("gano_sebas", "sum"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                .reset_index()
+            )
+            civ_stats = civ_stats[civ_stats["partidas"] >= min_partidas_civ].sort_values(["partidas", "winrate"]).reset_index(drop=True)
+
+            if not civ_stats.empty:
+                # Calcula desplazamiento horizontal (jitter) cuando varias civis coinciden en coordenadas
+                civ_stats["x_jitter"] = civ_stats["partidas"].astype(float)
+                dup_idx = civ_stats.groupby(["partidas", "winrate"]).cumcount()
+                dup_tot = civ_stats.groupby(["partidas", "winrate"])["civ_sebas"].transform("count")
+                civ_stats["x_jitter"] += (dup_idx - (dup_tot - 1) / 2.0) * 0.42
+
+                fig_scatter = go.Figure()
+
+                # Agrega las burbujas en escala Rojo -> Amarillo -> Verde
+                fig_scatter.add_trace(
+                    go.Scatter(
+                        x=civ_stats["x_jitter"],
+                        y=civ_stats["winrate"],
+                        mode="markers",
+                        marker=dict(
+                            size=np.clip(civ_stats["partidas"] * 1.4, 14, 42),
+                            color=civ_stats["winrate"],
+                            colorscale="RdYlGn",
+                            cmin=35,
+                            cmax=95,
+                            colorbar=dict(title="Win Rate (%)", tickfont=dict(color="#F1F5F9")),
+                            line=dict(color="#FFFFFF", width=1.2),
+                        ),
+                        customdata=np.stack((civ_stats["civ_sebas"], civ_stats["partidas"], civ_stats["victorias"]), axis=-1),
+                        hovertemplate="<b>%{customdata[0]}</b><br>Partidas: %{customdata[1]}<br>Victorias: %{customdata[2]}<br>Win Rate: %{y:.1f}%<extra></extra>",
+                        showlegend=False,
+                    )
+                )
+
+                # Agrega etiquetas con flechas/líneas guía alternando arriba/abajo en empates
+                for idx, row in civ_stats.iterrows():
+                    es_par = (dup_idx.iloc[idx] % 2 == 0)
+                    ay_offset = -26 if (es_par and row["winrate"] < 92) else 26
+                    ax_offset = -14 if (dup_tot.iloc[idx] > 1 and es_par) else (14 if dup_tot.iloc[idx] > 1 else 0)
+
+                    fig_scatter.add_annotation(
+                        x=row["x_jitter"],
+                        y=row["winrate"],
+                        text=f"{row['civ_sebas']} ({int(row['partidas'])})",
+                        showarrow=True,
+                        arrowhead=0,
+                        arrowcolor="#94A3B8",
+                        arrowwidth=1,
+                        ax=ax_offset,
+                        ay=ay_offset,
+                        font=dict(color="#F8FAFC", size=11),
+                        bgcolor="rgba(11, 14, 20, 0.72)",
+                    )
+
+                # Línea horizontal de referencia sin texto montado sobre los datos
+                fig_scatter.add_hline(y=wr_actual, line_dash="dash", line_color="#94A3B8", line_width=1.3)
+
+                # Etiqueta de la media ubicada en la esquina superior derecha fuera de la nube de puntos
+                fig_scatter.add_annotation(
+                    xref="paper",
+                    yref="paper",
+                    x=0.99,
+                    y=0.98,
+                    text=f"<b>--- Media Selección: {wr_actual:.1f}%</b>",
+                    showarrow=False,
+                    font=dict(color="#E2E8F0", size=11.5),
+                    bgcolor="rgba(19, 27, 43, 0.92)",
+                    bordercolor="#475569",
+                    borderwidth=1,
+                    borderpad=5,
+                )
+
+                fig_scatter.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                    font=dict(color="#F1F5F9"),
+                    xaxis=dict(title="Partidas Jugadas", gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
+                    yaxis=dict(title="Win Rate (%)", range=[20, 114], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
+                    height=540,
+                    margin=dict(t=30, b=40, l=50, r=30),
+                )
+                st.plotly_chart(fig_scatter, use_container_width=True, key="plot_scatter_civs")
+            else:
+                st.warning("No hay civilizaciones que cumplan el mínimo de partidas con los filtros actuales.")
+
+            # Gráfico de barras horizontales contra civilizaciones rivales
+            st.subheader("Win Rate contra Civilizaciones Rivales")
+            rival_stats = (
+                df_filtrado.groupby("civ_rival")
+                .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                .reset_index()
+            )
+            rival_stats = rival_stats[rival_stats["partidas"] >= min_partidas_civ].sort_values("winrate", ascending=True)
+
+            if not rival_stats.empty:
+                fig_rival = px.bar(
+                    rival_stats,
+                    x="winrate",
+                    y="civ_rival",
+                    orientation="h",
+                    color="winrate",
+                    text=rival_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
+                    color_continuous_scale="RdYlGn",
+                    range_color=[35, 95],
+                    labels={"winrate": "Win Rate de Sebastian (%)", "civ_rival": "Civilización Rival"},
+                )
+                fig_rival.update_traces(textposition="outside", textfont=dict(color="#F8FAFC", size=11.5), cliponaxis=False)
+                fig_rival.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                    font=dict(color="#F1F5F9"),
+                    xaxis=dict(range=[0, 115], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
+                    yaxis=dict(tickfont=dict(color="#F1F5F9")),
+                    height=max(360, len(rival_stats) * 28),
+                    margin=dict(t=20, b=40, l=50, r=80),
+                    showlegend=False,
+                )
+                st.plotly_chart(fig_rival, use_container_width=True, key="plot_bar_rivales")
+
+    # ==============================================================================
+    # VISTA 2: EVOLUCIÓN POR DURACIÓN Y CONTEXTO DE SERIE
+    # ==============================================================================
+    elif vista_actual == "Fases & Series":
+        render_kpis()
+
+        if df_filtrado.empty:
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de la izquierda.")
+        else:
+            c_izq, c_der = st.columns(2)
+
+            with c_izq:
+                st.subheader("Win Rate por Fase de Partida")
+                fase_stats = (
+                    df_filtrado.groupby(["arquetipo_mapa", "fase_partida"], observed=False)
+                    .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                    .reset_index()
+                ).dropna(subset=["winrate"])
+
+                if not fase_stats.empty:
+                    fig_line = px.line(
+                        fase_stats,
+                        x="fase_partida",
+                        y="winrate",
+                        color="arquetipo_mapa",
+                        color_discrete_map=PALETA_ARQUETIPOS,
+                        markers=True,
+                        hover_data={"partidas": True, "winrate": ":.1f"},
+                        labels={"fase_partida": "Etapa In-Game", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
+                    )
+                    fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
+                    fig_line.update_layout(
+                        template="plotly_dark",
+                        paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                        plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                        font=dict(color="#F1F5F9"),
+                        yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
+                        xaxis=dict(tickfont=dict(color="#CBD5E1")),
+                        height=430,
+                    )
+                    st.plotly_chart(fig_line, use_container_width=True, key="plot_line_fases")
+
+            with c_der:
+                st.subheader("Efecto Momentum vs. Derrota en Series")
+                serie_stats = (
+                    df_filtrado.groupby("contexto_serie")
+                    .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                    .reset_index()
+                )
+                if not serie_stats.empty:
+                    fig_serie = px.bar(
+                        serie_stats,
+                        x="contexto_serie",
+                        y="winrate",
+                        color="contexto_serie",
+                        color_discrete_map={
+                            "Game 1 (Inicio de serie)": "#38BDF8",
+                            "Viene de GANAR": "#00D26A",
+                            "Viene de PERDER": "#FF6B6B",
+                        },
+                        text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
+                        labels={"contexto_serie": "Situación Previa en la Serie", "winrate": "Win Rate (%)"},
+                    )
+                    fig_serie.update_traces(textposition="outside", textfont=dict(color="#F8FAFC", size=12), cliponaxis=False)
+                    fig_serie.update_layout(
+                        template="plotly_dark",
+                        paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                        plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                        font=dict(color="#F1F5F9"),
+                        yaxis=dict(range=[0, 105], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
+                        xaxis=dict(tickfont=dict(color="#CBD5E1")),
+                        height=430,
+                        showlegend=False,
+                    )
+                    st.plotly_chart(fig_serie, use_container_width=True, key="plot_bar_series")
+
+    # ==============================================================================
+    # VISTA 3: SIMULADOR PREDICTIVO (BARRA SÓLIDA + CARAS PNG PERSONALIZADAS)
+    # ==============================================================================
+    elif vista_actual == "Simulador Predictivo (ML)":
+        st.subheader("Simulador de Probabilidad de Victoria (Random Forest)")
+        st.caption("Configurá el escenario de partida para estimar la probabilidad en tiempo real según el modelo entrenado.")
+
+        col_controles, col_visual = st.columns([1.25, 1])
+
+        with col_controles:
+            c_row1_a, c_row1_b = st.columns(2)
+            sim_arq = c_row1_a.selectbox("Arquetipo de Mapa:", ["Abierto", "Agua", "Cerrado", "Caótico"])
+            sim_ctx = c_row1_b.selectbox("Contexto en la Serie:", ["Game 1 (Inicio de serie)", "Viene de GANAR", "Viene de PERDER"])
+
+            sim_min = st.slider("Minuto estimado de partida (In-Game):", min_value=15, max_value=80, value=35)
+
+            c_row2_a, c_row2_b = st.columns(2)
+            sim_civ_sebas = c_row2_a.selectbox("Civilización de Sebastian:", lista_civs_sebas + ["Otras"])
+            sim_civ_rival = c_row2_b.selectbox("Civilización del Rival:", lista_civs_rival + ["Otras"])
+
+        # Calcula la probabilidad de victoria con el modelo Random Forest
+        input_df = pd.DataFrame([{
+            "arquetipo_mapa": sim_arq,
+            "min_juego": sim_min,
+            "contexto_serie": sim_ctx,
+            "civ_sebas_clean": sim_civ_sebas,
+            "civ_rival_clean": sim_civ_rival,
+        }])
+        input_encoded = pd.get_dummies(input_df).reindex(columns=columnas_modelo, fill_value=0)
+        prob_victoria = float(modelo_rf.predict_proba(input_encoded)[0][1] * 100)
+
+        # Asigna color de barra, archivo PNG de cara y diagnóstico según los 3 tramos
+        if prob_victoria > 60:
+            color_categoria = "#00D26A"  # Verde esmeralda
+            archivo_cara = "cara_feliz"
+            emoji_respaldo = "😊"
+            estado_texto = "Escenario Favorable (> 60%)"
+        elif prob_victoria >= 40:
+            color_categoria = "#FFD166"  # Amarillo ámbar
+            archivo_cara = "cara_de_nada"
+            emoji_respaldo = "😐"
+            estado_texto = "Escenario Disputado (40% – 60%)"
+        else:
+            color_categoria = "#FF4B4B"  # Rojo coral
+            archivo_cara = "cara_triste"
+            emoji_respaldo = "😟"
+            estado_texto = "Escenario Crítico (< 40%)"
+
+        # Carga la imagen PNG correspondiente desde 'caras/'
+        img_data_uri = cargar_imagen_base64("caras", archivo_cara)
+        if img_data_uri:
+            visual_cara_html = f'<img src="{img_data_uri}" style="width:125px; height:125px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));">'
+        else:
+            visual_cara_html = f'<div style="font-size:4.4rem; line-height:1.1;">{emoji_respaldo}</div>'
+
+        with col_visual:
+            v_bar, v_face = st.columns([1.15, 1])
+
+            with v_bar:
+                fig_gauge = go.Figure()
+
+                # Contenedor de fondo que marca el 100% máximo
+                fig_gauge.add_trace(
+                    go.Bar(
+                        x=["Probabilidad"],
+                        y=[100],
+                        width=0.45,
+                        marker_color="rgba(255, 255, 255, 0.05)",
+                        marker_line=dict(color="#475569", width=1.5),
+                        hoverinfo="skip",
+                        showlegend=False,
+                    )
+                )
+
+                # Barra sólida que crece desde abajo hacia arriba con el color de la categoría
+                fig_gauge.add_trace(
+                    go.Bar(
+                        x=["Probabilidad"],
+                        y=[prob_victoria],
+                        width=0.45,
+                        marker_color=color_categoria,
+                        text=[f"<b>{prob_victoria:.1f}%</b>"],
+                        textposition="inside",
+                        insidetextanchor="middle",
+                        textfont=dict(size=18, color="#0B0E14"),
+                        hoverinfo="skip",
+                        showlegend=False,
+                    )
+                )
+
+                # Línea punteada indicando la altura máxima (100%)
+                fig_gauge.add_hline(
+                    y=100,
+                    line_dash="dash",
+                    line_color="#CBD5E1",
+                    annotation_text="Máximo (100%)",
+                    annotation_position="top right",
+                    annotation_font_color="#F8FAFC",
+                )
+
+                fig_gauge.update_layout(
+                    barmode="overlay",
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                    font=dict(color="#F1F5F9"),
+                    height=340,
+                    margin=dict(t=32, b=15, l=45, r=20),
+                    xaxis=dict(showticklabels=False),
+                    yaxis=dict(range=[0, 112], ticksuffix="%", gridcolor="#1E293B", tickfont=dict(color="#F1F5F9")),
+                )
+                st.plotly_chart(fig_gauge, use_container_width=True, key="plot_bar_simulador")
+
+            with v_face:
+                st.markdown(
+                    f"""
+                    <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
+                                padding:18px 14px; text-align:center; margin-top:14px;">
+                        {visual_cara_html}
+                        <div style="font-size:2rem; font-weight:800; color:{color_categoria}; margin-top:8px;">
+                            {prob_victoria:.1f}%
+                        </div>
+                        <div style="font-size:0.92rem; color:#E2E8F0; margin-top:6px; font-weight:600;">
+                            {estado_texto}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+# --- PIE DE PÁGINA ALINEADO ABAJO A LA DERECHA ---
+st.markdown(
+    """
+    <div class="footer-box">
+        Creado por <b style="color:#F1F5F9;">Felipe Porta</b> · 
+        Contacto: <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a> · 
+        <a href="https://github.com/00felipeporta" target="_blank">GitHub</a>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)

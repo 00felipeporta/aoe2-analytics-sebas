@@ -1,0 +1,10 @@
+Exactitud (Accuracy) en Test: 82.7%
+--------------------------------------------------
+              precision    recall  f1-score   support
+
+ Derrota (0)       0.88      0.50      0.64        30
+Victoria (1)       0.81      0.97      0.89        68
+
+    accuracy                           0.83        98
+   macro avg       0.85      0.74      0.76        98
+weighted avg       0.84      0.83      0.81        98
