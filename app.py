@@ -8,9 +8,22 @@ import streamlit as st  # Framework para construir la aplicación web interactiv
 from sklearn.ensemble import RandomForestClassifier  # Modelo predictivo para el simulador en vivo
 
 # Configuración inicial de la página en modo ancho
-st.set_page_config(page_title="AoE2 Analytics | Sebastian", page_icon="⚔️", layout="wide")
+st.set_page_config(page_title="AoE2 Analytics | Sebastian", layout="wide")
 
-# Lista limpia de vistas (sin emojis) y estado inicial vinculado por 'key'
+
+# Detecta si el usuario accede desde un smartphone leyendo el User-Agent del navegador
+def detectar_celular():
+    try:
+        user_agent = st.context.headers.get("User-Agent", "").lower()
+        palabras_movil = ("android", "iphone", "ipad", "ipod", "mobile", "opera mini", "iemobile")
+        return any(palabra in user_agent for palabra in palabras_movil)
+    except Exception:
+        return False
+
+
+es_celular = detectar_celular()
+
+# Lista limpia de vistas y estado inicial vinculado por 'key'
 SECCIONES = ["Inicio", "Draft & Matchups", "Fases & Series", "Simulador Predictivo (ML)"]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
@@ -21,7 +34,7 @@ def ir_a_vista(nombre_vista):
     st.session_state["vista_activa"] = nombre_vista
 
 
-# Inyección de CSS: fondo negro obsidiana, barra de navegación anclada, tarjetas cuadradas y footer
+# Inyección de CSS: fondo negro obsidiana, barra anclada, tarjetas cuadradas, footer y ajustes móviles
 st.markdown(
     """
     <style>
@@ -32,11 +45,13 @@ st.markdown(
         background-size: 22px 22px;
         color: #F1F5F9;
     }
+
     /* Tipografía blanca / gris clara de alto contraste en toda la interfaz */
     label, .stMarkdown p, .stSelectbox label, .stSlider label, h1, h2, h3, h4 {
         color: #F1F5F9 !important;
     }
-    /* Barra lateral oscura con borde divisor sobrio */
+
+    /* Barra lateral oscura con borde divisor sobrio (PC) */
     section[data-testid="stSidebar"] {
         background-color: #0F141F;
         border-right: 1px solid #1E293B;
@@ -44,23 +59,25 @@ st.markdown(
     section[data-testid="stSidebar"] * {
         color: #E2E8F0 !important;
     }
+
     /* Botones de filtro y navegación (st.pills) en azul/celeste sobrio */
     button[kind="pillsActive"] {
         background-color: #0284C7 !important;
         border-color: #38BDF8 !important;
         color: #FFFFFF !important;
-        font-size: 1.08rem !important;
+        font-size: 1.05rem !important;
         font-weight: 700 !important;
-        padding: 8px 18px !important;
+        padding: 8px 16px !important;
     }
     button[kind="pills"] {
         background-color: #161E2E !important;
         border-color: #334155 !important;
         color: #CBD5E1 !important;
-        font-size: 1.08rem !important;
+        font-size: 1.05rem !important;
         font-weight: 600 !important;
-        padding: 8px 18px !important;
+        padding: 8px 16px !important;
     }
+
     /* Barra superior de navegación anclada (sticky) al hacer scroll */
     div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
         position: sticky;
@@ -71,7 +88,16 @@ st.markdown(
         padding: 8px 4px 6px 4px;
         border-bottom: 1px solid #26334D;
     }
-    /* Tarjeta ejecutiva de encabezado */
+
+    /* Estilo del desplegable superior de filtros usado en smartphone */
+    div[data-testid="stExpander"] {
+        background-color: #131B2B;
+        border: 1px solid #26334D;
+        border-radius: 10px;
+        margin-bottom: 12px;
+    }
+
+    /* Tarjeta ejecutiva de encabezado en Inicio */
     .summary-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
@@ -93,6 +119,7 @@ st.markdown(
         line-height: 1.55;
         margin-bottom: 8px;
     }
+
     /* Tarjetas de presentación en la portada con imágenes cuadradas de igual altura */
     .home-card {
         background-color: #131B2B;
@@ -133,6 +160,7 @@ st.markdown(
         line-height: 1.45;
         min-height: 62px;
     }
+
     /* Tarjetas de KPIs compactas */
     div[data-testid="stMetric"] {
         background-color: #131B2B;
@@ -148,6 +176,7 @@ st.markdown(
         color: #F8FAFC !important;
         font-size: 1.65rem !important;
     }
+
     /* Pie de página alineado abajo a la derecha */
     .footer-box {
         margin-top: 38px;
@@ -164,6 +193,26 @@ st.markdown(
     }
     .footer-box a:hover {
         text-decoration: underline;
+    }
+
+    /* Ajustes responsivos específicos para pantallas de celular */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+            padding-top: 2.5rem !important;
+        }
+        h2, h3 {
+            font-size: 1.2rem !important;
+            line-height: 1.3 !important;
+        }
+        button[kind="pillsActive"], button[kind="pills"] {
+            font-size: 0.88rem !important;
+            padding: 6px 10px !important;
+        }
+        .home-card-desc {
+            min-height: auto;
+        }
     }
     </style>
     """,
@@ -220,7 +269,17 @@ modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simula
 fecha_inicio = df["fecha_dt"].min().strftime("%d/%m/%Y")
 fecha_fin = df["fecha_dt"].max().strftime("%d/%m/%Y")
 
-# --- BARRA DE NAVEGACIÓN SUPERIOR VINCULADA DIRECTAMENTE AL ESTADO ---
+# Inicializa el estado de los filtros para que se conserven al cambiar de pestaña
+arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
+torneos_disponibles = sorted(df["torneo"].unique())
+if "filtro_arq" not in st.session_state:
+    st.session_state["filtro_arq"] = arquetipos_disponibles
+if "filtro_torneo" not in st.session_state:
+    st.session_state["filtro_torneo"] = torneos_disponibles
+if "filtro_min_civ" not in st.session_state:
+    st.session_state["filtro_min_civ"] = 5
+
+# Barra de navegación superior vinculada directamente al estado
 st.pills(
     "Navegación principal",
     options=SECCIONES,
@@ -232,43 +291,67 @@ st.pills(
 # Si el usuario vuelve a hacer clic sobre la pestaña ya activa y se desmarca, la mantiene activa
 if not st.session_state["vista_activa"]:
     st.session_state["vista_activa"] = "Inicio"
-
 vista_actual = st.session_state["vista_activa"]
 
-# --- CONTROL DE BARRA LATERAL: OCULTA EN INICIO, ACTIVA EN SECCIONES DE ANÁLISIS ---
-if vista_actual == "Inicio":
-    st.markdown("<style>section[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
-    df_filtrado = df.copy()
-else:
-    st.sidebar.markdown("### Filtros")
-    st.sidebar.caption("Activá o desactivá categorías con un clic:")
 
-    arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
-    arquetipos_sel = st.sidebar.pills(
+# Renderiza los controles de filtro dentro del contenedor indicado (sidebar en PC o expander en móvil)
+def dibujar_controles_filtro(contenedor):
+    contenedor.caption("Activá o desactivá categorías con un clic:")
+    contenedor.pills(
         "Arquetipo de Mapa:",
         options=arquetipos_disponibles,
-        default=arquetipos_disponibles,
+        key="filtro_arq",
         selection_mode="multi",
     )
-
-    torneos_disponibles = sorted(df["torneo"].unique())
-    torneos_sel = st.sidebar.pills(
+    contenedor.pills(
         "Torneo / Circuito:",
         options=torneos_disponibles,
-        default=torneos_disponibles,
+        key="filtro_torneo",
         selection_mode="multi",
     )
+    contenedor.divider()
+    contenedor.slider(
+        "Mínimo de partidas por civilización:",
+        min_value=1,
+        max_value=15,
+        key="filtro_min_civ",
+    )
 
-    st.sidebar.divider()
-    min_partidas_civ = st.sidebar.slider("Mínimo de partidas por civilización:", min_value=1, max_value=15, value=5)
 
-    # Filtra el DataFrame según los botones seleccionados
-    df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
+# Gestión de filtros según dispositivo: sidebar en PC vs. desplegable superior en smartphone
+if es_celular:
+    # Oculta completamente la barra lateral y su botón desplegable en celulares
+    st.markdown(
+        """
+        <style>
+        section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
+            display: none !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    # Muestra los filtros arriba de todo únicamente en las vistas exploratorias
+    if vista_actual in ["Draft & Matchups", "Fases & Series"]:
+        with st.expander("Filtros de Scouting (Arquetipo, Torneo y Mínimo de partidas)", expanded=False):
+            dibujar_controles_filtro(st)
+else:
+    # En PC mantiene la barra lateral clásica (oculta en Inicio)
+    if vista_actual == "Inicio":
+        st.markdown("<style>section[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
+    else:
+        st.sidebar.markdown("### Filtros")
+        dibujar_controles_filtro(st.sidebar)
+
+# Aplica los filtros activos al DataFrame
+arquetipos_sel = st.session_state["filtro_arq"]
+torneos_sel = st.session_state["filtro_torneo"]
+min_partidas_civ = st.session_state["filtro_min_civ"]
+df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
 
 
-# Renderiza únicamente los KPIs en las secciones exploratorias (el banner ya está en Inicio)
+# Renderiza únicamente las 4 tarjetas de KPIs en las secciones exploratorias
 def render_kpis():
-    st.markdown("<div style='margin-top: 10px;'></div>", unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     total_p = len(df_filtrado)
     wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if total_p > 0 else 0.0
@@ -282,7 +365,7 @@ def render_kpis():
     return wr_actual
 
 
-# Paleta de colores bien diferenciados para las 4 curvas de arquetipos
+# Paleta de colores diferenciados para las 4 curvas de arquetipos
 PALETA_ARQUETIPOS = {
     "Abierto": "#FF6B6B",   # Rojo coral
     "Agua": "#38BDF8",      # Celeste vibrante
@@ -290,33 +373,38 @@ PALETA_ARQUETIPOS = {
     "Caótico": "#A78BFA",   # Violeta claro
 }
 
-# Contenedor con key dinámica por pestaña: fuerza un desmontaje limpio y evita parpadeos entre gráficos
-with st.container(key=f"contenedor_{vista_actual}"):
-    # ==============================================================================
-    # VISTA 0: PORTADA DE INICIO ESTÁTICA Y ACCESO VISUAL A CADA SECCIÓN
-    # ==============================================================================
-    if vista_actual == "Inicio":
+# Configuración de interacción para Plotly (oculta barra flotante en celular)
+plotly_config = {"displayModeBar": not es_celular}
+
+# ==============================================================================
+# VISTA 0: PORTADA DE INICIO ESTÁTICA Y ACCESO VISUAL A CADA SECCIÓN
+# ==============================================================================
+if vista_actual == "Inicio":
+    with st.container(key="vista_inicio"):
         st.markdown(
             f"""
             <div class="summary-card">
                 <div class="summary-title">Age of Empires II - Competitive Analytics — Player: Sebastian (ID: 2783660)</div>
                 <p class="summary-text">
                     Scouting táctico sobre <b style="color:#FFFFFF;">{len(df)} partidas competitivas 1v1</b> del jugador 
-                    <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores registrados en Liquipedia— 
-                    disputadas entre el <b style="color:#38BDF8;">{fecha_inicio}</b> y el <b style="color:#38BDF8;">{fecha_fin}</b>.
+                    <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
+                    registrados en Liquipedia— disputadas entre el <b style="color:#38BDF8;">{fecha_inicio}</b> 
+                    y el <b style="color:#38BDF8;">{fecha_fin}</b>.
                 </p>
                 <p class="summary-text">
-                    Este proyecto fue diseñado para proveer datos objetivos y visualizaciones interactivas que permitan identificar 
-                    patrones ocultos, fortalezas y debilidades estratégicas, maximizando el impacto de los entrenamientos y el rendimiento 
-                    en series competitivas. Se analizan variables clave como la <b style="color:#FFFFFF;">civilización propia y del rival</b>, 
-                    el <b style="color:#FFFFFF;">arquetipo de mapa</b> (Abierto, Agua, Cerrado y Caótico), la <b style="color:#FFFFFF;">duración in-game</b> 
-                    y el <b style="color:#FFFFFF;">momentum en series</b> (impacto tras ganar o perder el mapa previo), y un <b style="color:#FFFFFF;">
-                    Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
+                    Este proyecto fue diseñado para proveer datos objetivos y visualizaciones interactivas que permitan 
+                    identificar patrones ocultos, fortalezas y debilidades estratégicas, maximizando el impacto de los 
+                    entrenamientos y el rendimiento en series competitivas. Se analizan variables clave como la 
+                    <b style="color:#FFFFFF;">civilización propia y del rival</b>, el <b style="color:#FFFFFF;">arquetipo de mapa</b> 
+                    (Abierto, Agua, Cerrado y Caótico), la <b style="color:#FFFFFF;">duración in-game</b> y el 
+                    <b style="color:#FFFFFF;">momentum en series</b> (impacto tras ganar o perder el mapa previo), y un 
+                    <b style="color:#FFFFFF;">Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
                 </p>
                 <p class="summary-text" style="margin-bottom:0;">
-                    <b style="color:#CBD5E1;">Arquitectura Técnica:</b> Extracción automatizada desde la API de <i>AoE2 Companion</i> con 
-                    <b>Python</b>, modelado relacional y cálculo estadístico en <b>PostgreSQL</b>, 
-                    entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva con <b>Plotly</b> y <b>Streamlit</b>.
+                    <b style="color:#CBD5E1;">Arquitectura Técnica:</b> Extracción automatizada desde la API de 
+                    <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
+                    <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva 
+                    con <b>Plotly</b> y <b>Streamlit</b>.
                 </p>
             </div>
             """,
@@ -325,7 +413,6 @@ with st.container(key=f"contenedor_{vista_actual}"):
 
         st.markdown("### Explorá las Herramientas del Proyecto")
 
-        # Define las 3 tarjetas de acceso directo con sus capturas de 'screenshots/'
         tarjetas_inicio = [
             {
                 "img": "pest1",
@@ -377,14 +464,15 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     args=(card["destino"],),
                 )
 
-    # ==============================================================================
-    # VISTA 1: MATRIZ DE CIVILIZACIONES Y RIVALES
-    # ==============================================================================
-    elif vista_actual == "Draft & Matchups":
+# ==============================================================================
+# VISTA 1: MATRIZ DE CIVILIZACIONES Y COUNTERS RIVALES
+# ==============================================================================
+elif vista_actual == "Draft & Matchups":
+    with st.container(key="vista_draft"):
         wr_actual = render_kpis()
 
         if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de la izquierda.")
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
         else:
             st.subheader("Rendimiento de Civilizaciones según Contexto Seleccionado")
 
@@ -404,18 +492,19 @@ with st.container(key=f"contenedor_{vista_actual}"):
 
                 fig_scatter = go.Figure()
 
-                # Agrega las burbujas en escala Rojo -> Amarillo -> Verde
+                # Agrega las burbujas en escala Rojo -> Amarillo -> Verde (oculta colorbar en celular)
                 fig_scatter.add_trace(
                     go.Scatter(
                         x=civ_stats["x_jitter"],
                         y=civ_stats["winrate"],
                         mode="markers",
                         marker=dict(
-                            size=np.clip(civ_stats["partidas"] * 1.4, 14, 42),
+                            size=np.clip(civ_stats["partidas"] * (1.15 if es_celular else 1.4), 12, 38),
                             color=civ_stats["winrate"],
                             colorscale="RdYlGn",
                             cmin=35,
                             cmax=95,
+                            showscale=not es_celular,
                             colorbar=dict(title="Win Rate (%)", tickfont=dict(color="#F1F5F9")),
                             line=dict(color="#FFFFFF", width=1.2),
                         ),
@@ -425,25 +514,32 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     )
                 )
 
-                # Agrega etiquetas con flechas/líneas guía alternando arriba/abajo en empates
+                # En PC muestra todas las etiquetas; en celular prioriza extremos y alto volumen para evitar superposiciones
                 for idx, row in civ_stats.iterrows():
-                    es_par = (dup_idx.iloc[idx] % 2 == 0)
-                    ay_offset = -26 if (es_par and row["winrate"] < 92) else 26
-                    ax_offset = -14 if (dup_tot.iloc[idx] > 1 and es_par) else (14 if dup_tot.iloc[idx] > 1 else 0)
-
-                    fig_scatter.add_annotation(
-                        x=row["x_jitter"],
-                        y=row["winrate"],
-                        text=f"{row['civ_sebas']} ({int(row['partidas'])})",
-                        showarrow=True,
-                        arrowhead=0,
-                        arrowcolor="#94A3B8",
-                        arrowwidth=1,
-                        ax=ax_offset,
-                        ay=ay_offset,
-                        font=dict(color="#F8FAFC", size=11),
-                        bgcolor="rgba(11, 14, 20, 0.72)",
+                    mostrar_etiqueta = (
+                        not es_celular
+                        or row["winrate"] >= 85
+                        or row["winrate"] <= 50
+                        or row["partidas"] >= 15
                     )
+                    if mostrar_etiqueta:
+                        es_par = (dup_idx.iloc[idx] % 2 == 0)
+                        ay_offset = -24 if (es_par and row["winrate"] < 92) else 24
+                        ax_offset = -12 if (dup_tot.iloc[idx] > 1 and es_par) else (12 if dup_tot.iloc[idx] > 1 else 0)
+
+                        fig_scatter.add_annotation(
+                            x=row["x_jitter"],
+                            y=row["winrate"],
+                            text=f"{row['civ_sebas']} ({int(row['partidas'])})",
+                            showarrow=True,
+                            arrowhead=0,
+                            arrowcolor="#94A3B8",
+                            arrowwidth=1,
+                            ax=ax_offset,
+                            ay=ay_offset,
+                            font=dict(color="#F8FAFC", size=10 if es_celular else 11),
+                            bgcolor="rgba(11, 14, 20, 0.72)",
+                        )
 
                 # Línea horizontal de referencia sin texto montado sobre los datos
                 fig_scatter.add_hline(y=wr_actual, line_dash="dash", line_color="#94A3B8", line_width=1.3)
@@ -456,11 +552,11 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     y=0.98,
                     text=f"<b>--- Media Selección: {wr_actual:.1f}%</b>",
                     showarrow=False,
-                    font=dict(color="#E2E8F0", size=11.5),
+                    font=dict(color="#E2E8F0", size=10.5 if es_celular else 11.5),
                     bgcolor="rgba(19, 27, 43, 0.92)",
                     bordercolor="#475569",
                     borderwidth=1,
-                    borderpad=5,
+                    borderpad=4,
                 )
 
                 fig_scatter.update_layout(
@@ -468,12 +564,23 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
-                    xaxis=dict(title="Partidas Jugadas", gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
-                    yaxis=dict(title="Win Rate (%)", range=[20, 114], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
-                    height=540,
-                    margin=dict(t=30, b=40, l=50, r=30),
+                    xaxis=dict(
+                        title="Partidas Jugadas",
+                        gridcolor="#1E293B",
+                        tickfont=dict(color="#CBD5E1"),
+                        fixedrange=es_celular,
+                    ),
+                    yaxis=dict(
+                        title="Win Rate (%)",
+                        range=[20, 114],
+                        gridcolor="#1E293B",
+                        tickfont=dict(color="#CBD5E1"),
+                        fixedrange=es_celular,
+                    ),
+                    height=430 if es_celular else 540,
+                    margin=dict(t=25, b=35, l=42 if es_celular else 50, r=12 if es_celular else 30),
                 )
-                st.plotly_chart(fig_scatter, use_container_width=True, key="plot_scatter_civs")
+                st.plotly_chart(fig_scatter, use_container_width=True, key="chart_draft_scatter", config=plotly_config)
             else:
                 st.warning("No hay civilizaciones que cumplan el mínimo de partidas con los filtros actuales.")
 
@@ -498,28 +605,43 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     range_color=[35, 95],
                     labels={"winrate": "Win Rate de Sebastian (%)", "civ_rival": "Civilización Rival"},
                 )
-                fig_rival.update_traces(textposition="outside", textfont=dict(color="#F8FAFC", size=11.5), cliponaxis=False)
+                fig_rival.update_traces(
+                    textposition="outside",
+                    textfont=dict(color="#F8FAFC", size=10.5 if es_celular else 11.5),
+                    cliponaxis=False,
+                )
+                fig_rival.update_coloraxes(showscale=not es_celular)
                 fig_rival.update_layout(
                     template="plotly_dark",
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
-                    xaxis=dict(range=[0, 115], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
-                    yaxis=dict(tickfont=dict(color="#F1F5F9")),
+                    xaxis=dict(
+                        range=[0, 132 if es_celular else 115],
+                        gridcolor="#1E293B",
+                        tickfont=dict(color="#CBD5E1"),
+                        fixedrange=es_celular,
+                    ),
+                    yaxis=dict(
+                        title="" if es_celular else "Civilización Rival",
+                        tickfont=dict(color="#F1F5F9"),
+                        fixedrange=es_celular,
+                    ),
                     height=max(360, len(rival_stats) * 28),
-                    margin=dict(t=20, b=40, l=50, r=80),
+                    margin=dict(t=15, b=35, l=10 if es_celular else 50, r=25 if es_celular else 80),
                     showlegend=False,
                 )
-                st.plotly_chart(fig_rival, use_container_width=True, key="plot_bar_rivales")
+                st.plotly_chart(fig_rival, use_container_width=True, key="chart_rival_bar", config=plotly_config)
 
-    # ==============================================================================
-    # VISTA 2: EVOLUCIÓN POR DURACIÓN Y CONTEXTO DE SERIE
-    # ==============================================================================
-    elif vista_actual == "Fases & Series":
+# ==============================================================================
+# VISTA 2: EVOLUCIÓN POR DURACIÓN Y CONTEXTO DE SERIE
+# ==============================================================================
+elif vista_actual == "Fases & Series":
+    with st.container(key="vista_fases"):
         render_kpis()
 
         if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de la izquierda.")
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
         else:
             c_izq, c_der = st.columns(2)
 
@@ -543,16 +665,20 @@ with st.container(key=f"contenedor_{vista_actual}"):
                         labels={"fase_partida": "Etapa In-Game", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
                     )
                     fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
-                    fig_line.update_layout(
+                    layout_line = dict(
                         template="plotly_dark",
                         paper_bgcolor="rgba(19, 27, 43, 0.9)",
                         plot_bgcolor="rgba(11, 14, 20, 0.95)",
                         font=dict(color="#F1F5F9"),
-                        yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1")),
-                        height=430,
+                        yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        height=390 if es_celular else 430,
                     )
-                    st.plotly_chart(fig_line, use_container_width=True, key="plot_line_fases")
+                    if es_celular:
+                        layout_line["legend"] = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title="")
+                        layout_line["margin"] = dict(t=45, b=35, l=38, r=12)
+                    fig_line.update_layout(**layout_line)
+                    st.plotly_chart(fig_line, use_container_width=True, key="chart_fases_line", config=plotly_config)
 
             with c_der:
                 st.subheader("Efecto Momentum vs. Derrota en Series")
@@ -575,23 +701,29 @@ with st.container(key=f"contenedor_{vista_actual}"):
                         text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
                         labels={"contexto_serie": "Situación Previa en la Serie", "winrate": "Win Rate (%)"},
                     )
-                    fig_serie.update_traces(textposition="outside", textfont=dict(color="#F8FAFC", size=12), cliponaxis=False)
+                    fig_serie.update_traces(
+                        textposition="outside",
+                        textfont=dict(color="#F8FAFC", size=11 if es_celular else 12),
+                        cliponaxis=False,
+                    )
                     fig_serie.update_layout(
                         template="plotly_dark",
                         paper_bgcolor="rgba(19, 27, 43, 0.9)",
                         plot_bgcolor="rgba(11, 14, 20, 0.95)",
                         font=dict(color="#F1F5F9"),
-                        yaxis=dict(range=[0, 105], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1")),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1")),
-                        height=430,
+                        yaxis=dict(range=[0, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        height=390 if es_celular else 430,
+                        margin=dict(t=25, b=35, l=38 if es_celular else 50, r=12 if es_celular else 20),
                         showlegend=False,
                     )
-                    st.plotly_chart(fig_serie, use_container_width=True, key="plot_bar_series")
+                    st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
 
-    # ==============================================================================
-    # VISTA 3: SIMULADOR PREDICTIVO (BARRA SÓLIDA + CARAS PNG PERSONALIZADAS)
-    # ==============================================================================
-    elif vista_actual == "Simulador Predictivo (ML)":
+# ==============================================================================
+# VISTA 3: SIMULADOR PREDICTIVO (BARRA SÓLIDA + CARAS PNG PERSONALIZADAS)
+# ==============================================================================
+elif vista_actual == "Simulador Predictivo (ML)":
+    with st.container(key="vista_simulador"):
         st.subheader("Simulador de Probabilidad de Victoria (Random Forest)")
         st.caption("Configurá el escenario de partida para estimar la probabilidad en tiempo real según el modelo entrenado.")
 
@@ -623,25 +755,23 @@ with st.container(key=f"contenedor_{vista_actual}"):
         if prob_victoria > 60:
             color_categoria = "#00D26A"  # Verde esmeralda
             archivo_cara = "cara_feliz"
-            emoji_respaldo = "😊"
             estado_texto = "Escenario Favorable (> 60%)"
         elif prob_victoria >= 40:
             color_categoria = "#FFD166"  # Amarillo ámbar
             archivo_cara = "cara_de_nada"
-            emoji_respaldo = "😐"
             estado_texto = "Escenario Disputado (40% – 60%)"
         else:
             color_categoria = "#FF4B4B"  # Rojo coral
             archivo_cara = "cara_triste"
-            emoji_respaldo = "😟"
             estado_texto = "Escenario Crítico (< 40%)"
 
         # Carga la imagen PNG correspondiente desde 'caras/'
         img_data_uri = cargar_imagen_base64("caras", archivo_cara)
-        if img_data_uri:
-            visual_cara_html = f'<img src="{img_data_uri}" style="width:125px; height:125px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));">'
-        else:
-            visual_cara_html = f'<div style="font-size:4.4rem; line-height:1.1;">{emoji_respaldo}</div>'
+        visual_cara_html = (
+            f'<img src="{img_data_uri}" style="width:125px; height:125px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));">'
+            if img_data_uri
+            else ""
+        )
 
         with col_visual:
             v_bar, v_face = st.columns([1.15, 1])
@@ -694,12 +824,18 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
-                    height=340,
+                    height=320 if es_celular else 340,
                     margin=dict(t=32, b=15, l=45, r=20),
-                    xaxis=dict(showticklabels=False),
-                    yaxis=dict(range=[0, 112], ticksuffix="%", gridcolor="#1E293B", tickfont=dict(color="#F1F5F9")),
+                    xaxis=dict(showticklabels=False, fixedrange=es_celular),
+                    yaxis=dict(
+                        range=[0, 112],
+                        ticksuffix="%",
+                        gridcolor="#1E293B",
+                        tickfont=dict(color="#F1F5F9"),
+                        fixedrange=es_celular,
+                    ),
                 )
-                st.plotly_chart(fig_gauge, use_container_width=True, key="plot_bar_simulador")
+                st.plotly_chart(fig_gauge, use_container_width=True, key="chart_simulador_bar", config=plotly_config)
 
             with v_face:
                 st.markdown(
@@ -718,14 +854,14 @@ with st.container(key=f"contenedor_{vista_actual}"):
                     unsafe_allow_html=True,
                 )
 
-# --- PIE DE PÁGINA ALINEADO ABAJO A LA DERECHA ---
+# Pie de página alineado abajo a la derecha
 st.markdown(
     """
     <div class="footer-box">
         Creado por <b style="color:#F1F5F9;">Felipe Porta</b> · 
         Contacto: <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a> · 
-        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a> · 
-        <a href="https://github.com/00felipeporta" target="_blank">GitHub</a>
+        <a href="https://github.com/00felipeporta" target="_blank">GitHub</a> · 
+        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a>
     </div>
     """,
     unsafe_allow_html=True,
