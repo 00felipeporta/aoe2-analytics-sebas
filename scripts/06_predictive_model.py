@@ -12,7 +12,7 @@ os.chdir("c:/users/juan/desktop/aoe_analytics")
 os.makedirs("data/figures", exist_ok=True)
 
 # Configura la conexión a PostgreSQL
-DB_URL = "postgresql+psycopg2://USUARIO:CONTRASEÑA@localhost:5432/aoe2_sebas"
+DB_URL = "postgresql+psycopg2://usuario:cotraseña@localhost:5432/aoe2_sebas"
 engine = create_engine(DB_URL)
 
 # Consulta la vista limpia calculando también el contexto previo en la serie mediante LAG()
@@ -80,15 +80,57 @@ importancias = pd.DataFrame({
 }).sort_values("importancia", ascending=False).head(12)
 
 # Genera y guarda el gráfico de barras con las variables más determinantes
-plt.figure(figsize=(10, 6))
-sns.barplot(data=importancias, x="importancia", y="variable", palette="viridis", hue="variable", legend=False)
-plt.title("Top 12 Factores que Predicen el Resultado de Sebastian (Random Forest)", fontsize=12, pad=12)
-plt.xlabel("Importancia Relativa en el Modelo", fontsize=10)
-plt.ylabel("Variable / Condición de Partida", fontsize=10)
+# Agrupa las importancias de las columnas binarias según su variable original legible
+grupos_importancia = {
+    "Contexto en la Serie (Racha previa)": modelo_rf.feature_importances_[
+        X.columns.str.startswith("contexto_serie")
+    ].sum(),
+    "Civilización del Rival": modelo_rf.feature_importances_[
+        X.columns.str.startswith("civ_rival_clean")
+    ].sum(),
+    "Civilización de Sebastian": modelo_rf.feature_importances_[
+        X.columns.str.startswith("civ_sebas_clean")
+    ].sum(),
+    "Duración de la Partida (Minutos)": modelo_rf.feature_importances_[
+        X.columns == "min_juego"
+    ].sum(),
+    "Arquetipo de Mapa": modelo_rf.feature_importances_[
+        X.columns.str.startswith("arquetipo_mapa")
+    ].sum(),
+}
+
+# Convierte el diccionario a DataFrame y ordena de mayor a menor peso en porcentaje
+importancias = (
+    pd.DataFrame({
+        "variable": list(grupos_importancia.keys()),
+        "importancia": [v * 100 for v in grupos_importancia.values()],
+    })
+    .sort_values("importancia", ascending=False)
+)
+
+# Genera y guarda el gráfico de barras limpio en porcentaje
+plt.figure(figsize=(9, 5))
+ax = sns.barplot(
+    data=importancias,
+    x="importancia",
+    y="variable",
+    palette="viridis",
+    hue="variable",
+    legend=False,
+)
+
+# Agrega el porcentaje exacto al final de cada barra para facilitar la lectura
+for contenedor in ax.containers:
+    ax.bar_label(contenedor, fmt=" %.1f%%", padding=4, fontsize=10, fontweight="bold")
+
+plt.title("Factores que Más Influyen en el Resultado de Sebastian", fontsize=12.5, pad=12)
+plt.xlabel("Peso Relativo en la Predicción (%)", fontsize=10.5)
+plt.ylabel("")
+plt.xlim(0, importancias["importancia"].max() * 1.15)
 plt.tight_layout()
 plt.savefig("data/figures/feature_importance.png", dpi=300)
 plt.show()
-print("Gráfico guardado en data/figures/feature_importance.png")
+print("Gráfico actualizado en data/figures/feature_importance.png")
 
 ##########################
 
