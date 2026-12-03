@@ -1,8 +1,8 @@
-# ⚔️ Age of Empires II - Competitive Analytics & Match Predictor — Sebastian
+# Age of Empires II - Competitive Analytics & Match Predictor — Sebastian
 
 Análisis de rendimiento competitivo 1v1 y herramienta interactiva de scouting sobre **490 partidas oficiales y scrims** de **Sebastian** (ID: `2783660`) frente a jugadores registrados en Liquipedia.
 
-🔗 **[Abrir App Interactiva en Vivo (Streamlit)](PEGAR_AQUI_TU_LINK_DE_STREAMLIT)**
+🔗 **[Abrir App Interactiva en Vivo (Streamlit)](https://aoe2-analytics-sebas.streamlit.app/)**
 
 ---
 
