@@ -808,16 +808,7 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     )
                 )
 
-                # Línea punteada indicando la altura máxima (100%)
-                fig_gauge.add_hline(
-                    y=100,
-                    line_dash="dash",
-                    line_color="#CBD5E1",
-                    annotation_text="Máximo (100%)",
-                    annotation_position="top right",
-                    annotation_font_color="#F8FAFC",
-                )
-
+                              
                 fig_gauge.update_layout(
                     barmode="overlay",
                     template="plotly_dark",
@@ -828,7 +819,7 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     margin=dict(t=32, b=15, l=45, r=20),
                     xaxis=dict(showticklabels=False, fixedrange=es_celular),
                     yaxis=dict(
-                        range=[0, 112],
+                        range=[0, 102],
                         ticksuffix="%",
                         gridcolor="#1E293B",
                         tickfont=dict(color="#F1F5F9"),
