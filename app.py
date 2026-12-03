@@ -724,6 +724,7 @@ st.markdown(
     <div class="footer-box">
         Creado por <b style="color:#F1F5F9;">Felipe Porta</b> · 
         Contacto: <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a> · 
+        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a> · 
         <a href="https://github.com/00felipeporta" target="_blank">GitHub</a>
     </div>
     """,
