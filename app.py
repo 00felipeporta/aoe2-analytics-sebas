@@ -1277,7 +1277,6 @@ elif vista_actual == "Más":
                     Scouting táctico sobre <b>490 partidas competitivas 1v1</b> del jugador <b>Sebastian (Sebas)</b> —torneos oficiales 
                     y scrims frente a jugadores registrados en Liquipedia— disputadas entre el <b>22/10/2025</b> y el <b>18/11/2026</b>.
                 </p>
-                
                 <p style="margin-bottom:0;">
                     <b>Arquitectura Técnica:</b><br>
                     Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
