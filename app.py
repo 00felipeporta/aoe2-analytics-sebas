@@ -706,7 +706,7 @@ plotly_config = {
 # ==============================================================================
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
-        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0")
+        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0.jpg")
         foto_perfil_html = (
             f"""
             <div class="summary-right">
