@@ -1,5 +1,6 @@
 import base64  # Permite codificar imágenes PNG/JPG en texto base64 para incrustarlas en HTML
 from pathlib import Path  # Permite verificar rutas de archivos de forma multiplataforma
+from urllib.parse import quote  # Permite codificar nombres de secciones para enlaces URL
 import numpy as np  # Permite calcular desplazamientos (jitter) para evitar solapamientos
 import pandas as pd  # Permite cargar, filtrar y manipular el dataset de partidas
 import plotly.express as px  # Permite crear gráficos interactivos exploratorios
@@ -27,6 +28,12 @@ es_celular = detectar_celular()
 SECCIONES = ["Inicio", "Draft & Matchups", "Fases & Series", "Simulador Predictivo (ML)"]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
+
+# Si se navegó haciendo clic en una imagen de la portada (?vista=...), sincroniza el estado y limpia la URL
+vista_url = st.query_params.get("vista")
+if vista_url in SECCIONES:
+    st.session_state["vista_activa"] = vista_url
+    st.query_params.clear()
 
 
 # Callback para cambiar de sección desde los botones de la portada en un solo renderizado
@@ -120,7 +127,7 @@ st.markdown(
         margin-bottom: 8px;
     }
 
-    /* Tarjetas de presentación en la portada con imágenes cuadradas de igual altura */
+    /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
     .home-card {
         background-color: #131B2B;
         border: 1px solid #26334D;
@@ -130,6 +137,15 @@ st.markdown(
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .home-card:hover {
+        border-color: #38BDF8;
+    }
+    .card-img-link {
+        display: block;
+        text-decoration: none;
+        cursor: pointer;
     }
     .square-img-box {
         width: 100%;
@@ -142,11 +158,19 @@ st.markdown(
         align-items: center;
         justify-content: center;
         margin-bottom: 12px;
+        transition: border-color 0.2s ease;
+    }
+    .card-img-link:hover .square-img-box {
+        border-color: #38BDF8;
     }
     .square-img-box img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        transition: transform 0.2s ease;
+    }
+    .card-img-link:hover .square-img-box img {
+        transform: scale(1.02);
     }
     .home-card-title {
         font-size: 1.1rem;
@@ -318,7 +342,9 @@ def dibujar_controles_filtro(contenedor):
     )
 
 
-# Gestión de filtros según dispositivo: sidebar en PC vs. desplegable superior en smartphone
+# Gestión de filtros según dispositivo y pestaña activa (solo en Draft & Matchups y Fases & Series)
+vistas_con_filtros = ["Draft & Matchups", "Fases & Series"]
+
 if es_celular:
     # Oculta completamente la barra lateral y su botón desplegable en celulares
     st.markdown(
@@ -331,17 +357,25 @@ if es_celular:
         """,
         unsafe_allow_html=True,
     )
-    # Muestra los filtros arriba de todo únicamente en las vistas exploratorias
-    if vista_actual in ["Draft & Matchups", "Fases & Series"]:
+    if vista_actual in vistas_con_filtros:
         with st.expander("Filtros de Scouting (Arquetipo, Torneo y Mínimo de partidas)", expanded=False):
             dibujar_controles_filtro(st)
 else:
-    # En PC mantiene la barra lateral clásica (oculta en Inicio)
-    if vista_actual == "Inicio":
-        st.markdown("<style>section[data-testid='stSidebar'] {display: none;}</style>", unsafe_allow_html=True)
-    else:
+    # En PC muestra la barra lateral únicamente en las pestañas exploratorias
+    if vista_actual in vistas_con_filtros:
         st.sidebar.markdown("### Filtros")
         dibujar_controles_filtro(st.sidebar)
+    else:
+        st.markdown(
+            """
+            <style>
+            section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
+                display: none !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
 
 # Aplica los filtros activos al DataFrame
 arquetipos_sel = st.session_state["filtro_arq"]
@@ -441,6 +475,7 @@ if vista_actual == "Inicio":
         for col, card in zip(cols_cards, tarjetas_inicio):
             with col:
                 img_uri = cargar_imagen_base64("screenshots", card["img"])
+                destino_url = f"?vista={quote(card['destino'])}"
                 img_tag = (
                     f'<img src="{img_uri}" alt="{card["titulo"]}">'
                     if img_uri
@@ -449,8 +484,10 @@ if vista_actual == "Inicio":
                 st.markdown(
                     f"""
                     <div class="home-card">
-                        <div class="square-img-box">{img_tag}</div>
-                        <div class="home-card-title">{card["titulo"]}</div>
+                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['titulo']}">
+                            <div class="square-img-box">{img_tag}</div>
+                            <div class="home-card-title">{card["titulo"]}</div>
+                        </a>
                         <div class="home-card-desc">{card["desc"]}</div>
                     </div>
                     """,
@@ -808,7 +845,16 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     )
                 )
 
-                              
+                # Línea punteada indicando la altura máxima (100%)
+                fig_gauge.add_hline(
+                    y=100,
+                    line_dash="dash",
+                    line_color="#CBD5E1",
+                    annotation_text="Máximo (100%)",
+                    annotation_position="top right",
+                    annotation_font_color="#F8FAFC",
+                )
+
                 fig_gauge.update_layout(
                     barmode="overlay",
                     template="plotly_dark",
@@ -819,7 +865,7 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     margin=dict(t=32, b=15, l=45, r=20),
                     xaxis=dict(showticklabels=False, fixedrange=es_celular),
                     yaxis=dict(
-                        range=[0, 102],
+                        range=[0, 112],
                         ticksuffix="%",
                         gridcolor="#1E293B",
                         tickfont=dict(color="#F1F5F9"),
