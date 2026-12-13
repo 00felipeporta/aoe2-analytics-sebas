@@ -35,6 +35,14 @@ if vista_url in SECCIONES:
     st.session_state["vista_activa"] = vista_url
     st.query_params.clear()
 
+# Mapeo de etiquetas amigables para el contexto en la serie
+MAPA_CONTEXTO_SERIE = {
+    "Game 1 (Inicio de serie)": "Primer partido",
+    "Viene de GANAR": "Ganó anterior",
+    "Viene de PERDER": "Perdió anterior",
+}
+OPCIONES_CONTEXTO = ["Primer partido", "Ganó anterior", "Perdió anterior"]
+
 # Inyección de CSS: fondo negro obsidiana, barra anclada, tarjetas cuadradas, footer y ajustes móviles
 st.markdown(
     """
@@ -82,7 +90,7 @@ st.markdown(
     /* Barra superior de navegación anclada (sticky) al hacer scroll */
     div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
         position: sticky;
-        top: 2.85rem;
+        top: 2.9rem;
         z-index: 999;
         background-color: rgba(11, 14, 20, 0.96);
         backdrop-filter: blur(6px);
@@ -244,41 +252,65 @@ st.markdown(
 
     /* Ajustes responsivos específicos para pantallas de celular */
     @media (max-width: 768px) {
+        /* Deja aire suficiente arriba para que la barra de Streamlit Cloud no corte los botones */
         .block-container {
             padding-left: 0.75rem !important;
             padding-right: 0.75rem !important;
-            padding-top: 2.3rem !important;
+            padding-top: 3.6rem !important;
+        }
+        div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
+            top: 3.1rem !important;
+            padding: 6px 2px 5px 2px !important;
         }
         h2, h3 {
-            font-size: 1.12rem !important;
+            font-size: 1.08rem !important;
             line-height: 1.25 !important;
-            margin-top: 0.35rem !important;
-            margin-bottom: 0.35rem !important;
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.3rem !important;
         }
         button[kind="pillsActive"], button[kind="pills"] {
-            font-size: 0.84rem !important;
-            padding: 5px 9px !important;
+            font-size: 0.8rem !important;
+            padding: 5px 8px !important;
         }
         /* Compacta el panel desplegable de filtros en celular */
         div[data-testid="stExpander"] summary {
             padding-top: 6px !important;
             padding-bottom: 6px !important;
-            font-size: 0.88rem !important;
+            font-size: 0.86rem !important;
         }
         div[data-testid="stExpanderDetails"] {
             padding: 6px 10px 8px 10px !important;
         }
         div[data-testid="stExpanderDetails"] button[kind="pillsActive"],
         div[data-testid="stExpanderDetails"] button[kind="pills"] {
-            font-size: 0.75rem !important;
+            font-size: 0.74rem !important;
             padding: 2px 7px !important;
         }
         div[data-testid="stExpanderDetails"] label p {
-            font-size: 0.78rem !important;
+            font-size: 0.76rem !important;
             margin-bottom: 2px !important;
         }
         div[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
             gap: 0.35rem !important;
+        }
+        /* Compacta controles (selectboxes y sliders) en celular */
+        div[data-testid="stSelectbox"] label p,
+        div[data-testid="stSlider"] label p {
+            font-size: 0.76rem !important;
+            margin-bottom: 1px !important;
+        }
+        div[data-baseweb="select"] > div {
+            min-height: 32px !important;
+            font-size: 0.82rem !important;
+        }
+        /* Evita que las columnas horizontales internas del simulador se apilen en celular */
+        div[data-testid="stHorizontalBlock"] {
+            flex-wrap: nowrap !important;
+            gap: 0.45rem !important;
+        }
+        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+            min-width: 0 !important;
+            flex: 1 1 0% !important;
         }
         /* Permite deslizar la página verticalmente sobre los gráficos Plotly sin que se trabe el scroll */
         div[data-testid="stPlotlyChart"],
@@ -311,7 +343,7 @@ def cargar_imagen_base64(carpeta, nombre_base):
     return None
 
 
-# Carga el dataset procesado con caché y calcula columnas auxiliares de fecha y fase
+# Carga el dataset procesado con caché y normaliza etiquetas de fecha, fase y contexto de serie
 @st.cache_data
 def cargar_datos():
     df = pd.read_csv("data/processed/sebas_tournament_clean.csv")
@@ -319,6 +351,7 @@ def cargar_datos():
     bins = [0, 25, 40, 60, 999]
     labels = ["1. Early (<25m)", "2. Mid / Castillos (25-40m)", "3. Late / Imperial (40-60m)", "4. Post-Imp (>60m)"]
     df["fase_partida"] = pd.cut(df["min_juego"], bins=bins, labels=labels)
+    df["contexto_serie"] = df["contexto_serie"].replace(MAPA_CONTEXTO_SERIE)
     return df
 
 
@@ -811,9 +844,9 @@ elif vista_actual == "Fases & Series":
                         y="winrate",
                         color="contexto_serie",
                         color_discrete_map={
-                            "Game 1 (Inicio de serie)": "#38BDF8",
-                            "Viene de GANAR": "#00D26A",
-                            "Viene de PERDER": "#FF6B6B",
+                            "Primer partido": "#38BDF8",
+                            "Ganó anterior": "#00D26A",
+                            "Perdió anterior": "#FF6B6B",
                         },
                         text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
                         labels={"contexto_serie": "Situación Previa en la Serie", "winrate": "Win Rate (%)"},
@@ -838,33 +871,31 @@ elif vista_actual == "Fases & Series":
                     st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
 
 # ==============================================================================
-# VISTA 3: SIMULADOR PREDICTIVO (BARRA SÓLIDA + CARAS PNG PERSONALIZADAS)
+# VISTA 3: SIMULADOR PREDICTIVO (GRÁFICOS ARRIBA + CONTROLES COMPACTOS ABAJO)
 # ==============================================================================
 elif vista_actual == "Simulador Predictivo (ML)":
     with st.container(key="vista_simulador"):
         st.subheader("Simulador de Probabilidad de Victoria (Random Forest)")
-        st.caption("Configurá el escenario de partida para estimar la probabilidad en tiempo real según el modelo entrenado.")
 
-        col_controles, col_visual = st.columns([1.25, 1])
+        # Inicializa valores por defecto del simulador en session_state para calcular el gráfico arriba
+        if "sim_arq" not in st.session_state:
+            st.session_state["sim_arq"] = "Abierto"
+        if "sim_ctx" not in st.session_state:
+            st.session_state["sim_ctx"] = "Primer partido"
+        if "sim_min" not in st.session_state:
+            st.session_state["sim_min"] = 35
+        if "sim_civ_sebas" not in st.session_state:
+            st.session_state["sim_civ_sebas"] = lista_civs_sebas[0] if lista_civs_sebas else "Otras"
+        if "sim_civ_rival" not in st.session_state:
+            st.session_state["sim_civ_rival"] = lista_civs_rival[0] if lista_civs_rival else "Otras"
 
-        with col_controles:
-            c_row1_a, c_row1_b = st.columns(2)
-            sim_arq = c_row1_a.selectbox("Arquetipo de Mapa:", ["Abierto", "Agua", "Cerrado", "Caótico"])
-            sim_ctx = c_row1_b.selectbox("Contexto en la Serie:", ["Game 1 (Inicio de serie)", "Viene de GANAR", "Viene de PERDER"])
-
-            sim_min = st.slider("Minuto estimado de partida (In-Game):", min_value=15, max_value=80, value=35)
-
-            c_row2_a, c_row2_b = st.columns(2)
-            sim_civ_sebas = c_row2_a.selectbox("Civilización de Sebastian:", lista_civs_sebas + ["Otras"])
-            sim_civ_rival = c_row2_b.selectbox("Civilización del Rival:", lista_civs_rival + ["Otras"])
-
-        # Calcula la probabilidad de victoria con el modelo Random Forest
+        # Calcula la probabilidad de victoria con el modelo Random Forest usando los valores actuales
         input_df = pd.DataFrame([{
-            "arquetipo_mapa": sim_arq,
-            "min_juego": sim_min,
-            "contexto_serie": sim_ctx,
-            "civ_sebas_clean": sim_civ_sebas,
-            "civ_rival_clean": sim_civ_rival,
+            "arquetipo_mapa": st.session_state["sim_arq"],
+            "min_juego": st.session_state["sim_min"],
+            "contexto_serie": st.session_state["sim_ctx"],
+            "civ_sebas_clean": st.session_state["sim_civ_sebas"],
+            "civ_rival_clean": st.session_state["sim_civ_rival"],
         }])
         input_encoded = pd.get_dummies(input_df).reindex(columns=columnas_modelo, fill_value=0)
         prob_victoria = float(modelo_rf.predict_proba(input_encoded)[0][1] * 100)
@@ -885,83 +916,106 @@ elif vista_actual == "Simulador Predictivo (ML)":
 
         # Carga la imagen PNG correspondiente desde 'caras/'
         img_data_uri = cargar_imagen_base64("caras", archivo_cara)
+        tamaño_cara = "82px" if es_celular else "125px"
         visual_cara_html = (
-            f'<img src="{img_data_uri}" style="width:125px; height:125px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));">'
+            f'<img src="{img_data_uri}" style="width:{tamaño_cara}; height:{tamaño_cara}; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));">'
             if img_data_uri
             else ""
         )
 
-        with col_visual:
-            v_bar, v_face = st.columns([1.15, 1])
+        # --- BLOQUE VISUAL SUPERIOR (INMEDIATAMENTE DEBAJO DEL TÍTULO) ---
+        v_bar, v_face = st.columns([1.15, 1])
 
-            with v_bar:
-                fig_gauge = go.Figure()
+        with v_bar:
+            fig_gauge = go.Figure()
 
-                # Contenedor de fondo que marca el 100% máximo
-                fig_gauge.add_trace(
-                    go.Bar(
-                        x=["Probabilidad"],
-                        y=[100],
-                        width=0.45,
-                        marker_color="rgba(255, 255, 255, 0.05)",
-                        marker_line=dict(color="#475569", width=1.5),
-                        hoverinfo="skip",
-                        showlegend=False,
-                    )
+            # Contenedor de fondo que marca el 100% máximo
+            fig_gauge.add_trace(
+                go.Bar(
+                    x=["Probabilidad"],
+                    y=[100],
+                    width=0.5,
+                    marker_color="rgba(255, 255, 255, 0.05)",
+                    marker_line=dict(color="#475569", width=1.5),
+                    hoverinfo="skip",
+                    showlegend=False,
                 )
+            )
 
-                # Barra sólida que crece desde abajo hacia arriba con el color de la categoría
-                fig_gauge.add_trace(
-                    go.Bar(
-                        x=["Probabilidad"],
-                        y=[prob_victoria],
-                        width=0.45,
-                        marker_color=color_categoria,
-                        text=[f"<b>{prob_victoria:.1f}%</b>"],
-                        textposition="inside",
-                        insidetextanchor="middle",
-                        textfont=dict(size=18, color="#0B0E14"),
-                        hoverinfo="skip",
-                        showlegend=False,
-                    )
+            # Barra sólida que crece desde abajo hacia arriba con el color de la categoría
+            fig_gauge.add_trace(
+                go.Bar(
+                    x=["Probabilidad"],
+                    y=[prob_victoria],
+                    width=0.5,
+                    marker_color=color_categoria,
+                    text=[f"<b>{prob_victoria:.1f}%</b>"],
+                    textposition="inside",
+                    insidetextanchor="middle",
+                    textfont=dict(size=15 if es_celular else 18, color="#0B0E14"),
+                    hoverinfo="skip",
+                    showlegend=False,
                 )
+            )
 
-                fig_gauge.update_layout(
-                    barmode="overlay",
-                    template="plotly_dark",
-                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
-                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
-                    font=dict(color="#F1F5F9"),
-                    dragmode=False if es_celular else "zoom",
-                    height=300 if es_celular else 340,
-                    margin=dict(t=18, b=15, l=45, r=20),
-                    xaxis=dict(showticklabels=False, fixedrange=es_celular),
-                    yaxis=dict(
-                        range=[0, 102],
-                        ticksuffix="%",
-                        gridcolor="#1E293B",
-                        tickfont=dict(color="#F1F5F9"),
-                        fixedrange=es_celular,
-                    ),
-                )
-                st.plotly_chart(fig_gauge, use_container_width=True, key="chart_simulador_bar", config=plotly_config)
+            fig_gauge.update_layout(
+                barmode="overlay",
+                template="plotly_dark",
+                title=dict(
+                    text="<b>Probabilidad de ganar</b>",
+                    x=0.5,
+                    xanchor="center",
+                    font=dict(size=13 if es_celular else 16, color="#F8FAFC"),
+                ),
+                paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                font=dict(color="#F1F5F9"),
+                dragmode=False if es_celular else "zoom",
+                height=210 if es_celular else 310,
+                margin=dict(t=34 if es_celular else 42, b=10, l=38 if es_celular else 45, r=12 if es_celular else 20),
+                xaxis=dict(showticklabels=False, fixedrange=es_celular),
+                yaxis=dict(
+                    range=[0, 102],
+                    ticksuffix="%",
+                    gridcolor="#1E293B",
+                    tickfont=dict(color="#F1F5F9", size=10 if es_celular else 12),
+                    fixedrange=es_celular,
+                ),
+            )
+            st.plotly_chart(fig_gauge, use_container_width=True, key="chart_simulador_bar", config=plotly_config)
 
-            with v_face:
-                st.markdown(
-                    f"""
-                    <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
-                                padding:18px 14px; text-align:center; margin-top:14px;">
-                        {visual_cara_html}
-                        <div style="font-size:2rem; font-weight:800; color:{color_categoria}; margin-top:8px;">
-                            {prob_victoria:.1f}%
-                        </div>
-                        <div style="font-size:0.92rem; color:#E2E8F0; margin-top:6px; font-weight:600;">
-                            {estado_texto}
-                        </div>
+        with v_face:
+            altura_tarjeta = "210px" if es_celular else "310px"
+            fuente_pct = "1.45rem" if es_celular else "2.1rem"
+            fuente_estado = "0.78rem" if es_celular else "0.95rem"
+            padding_tarjeta = "10px 8px" if es_celular else "18px 14px"
+            st.markdown(
+                f"""
+                <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
+                            padding:{padding_tarjeta}; text-align:center; height:{altura_tarjeta};
+                            display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                    {visual_cara_html}
+                    <div style="font-size:{fuente_pct}; font-weight:800; color:{color_categoria}; margin-top:6px; line-height:1.1;">
+                        {prob_victoria:.1f}%
                     </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+                    <div style="font-size:{fuente_estado}; color:#E2E8F0; margin-top:4px; font-weight:600; line-height:1.2;">
+                        {estado_texto}
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+        # --- CONTROLES DE VARIABLES DEBAJO DE LOS GRÁFICOS ---
+        c_row1_a, c_row1_b = st.columns(2)
+        c_row1_a.selectbox("Arquetipo:", ["Abierto", "Agua", "Cerrado", "Caótico"], key="sim_arq")
+        c_row1_b.selectbox("Contexto:", OPCIONES_CONTEXTO, key="sim_ctx")
+
+        c_row2_a, c_row2_b = st.columns(2)
+        c_row2_a.selectbox("Civilización Sebas:", lista_civs_sebas + ["Otras"], key="sim_civ_sebas")
+        c_row2_b.selectbox("Civilización rival:", lista_civs_rival + ["Otras"], key="sim_civ_rival")
+
+        st.slider("Minuto estimado de partida:", min_value=15, max_value=80, key="sim_min")
 
 # Pie de página alineado abajo a la derecha
 st.markdown(
