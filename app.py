@@ -61,6 +61,11 @@ st.markdown(
         color: #F1F5F9 !important;
     }
 
+    /* Oculta por completo la barra de herramientas flotante de Plotly en PC y móvil */
+    .modebar, .modebar-container {
+        display: none !important;
+    }
+
     /* Barra lateral oscura con borde divisor sobrio (PC) */
     section[data-testid="stSidebar"] {
         background-color: #0F141F;
@@ -88,16 +93,22 @@ st.markdown(
         padding: 7px 15px !important;
     }
 
-    /* Botones pequeños para los filtros (Sidebar en PC y Expander en Móvil) */
+    /* Botones mucho más pequeños para los filtros (Sidebar en PC y Expander en Móvil) */
     section[data-testid="stSidebar"] button[kind="pillsActive"],
     section[data-testid="stSidebar"] button[kind="pills"],
     div[data-testid="stExpanderDetails"] button[kind="pillsActive"],
     div[data-testid="stExpanderDetails"] button[kind="pills"] {
-        font-size: 0.74rem !important;
+        font-size: 0.68rem !important;
         font-weight: 600 !important;
-        padding: 2px 8px !important;
-        min-height: 24px !important;
-        line-height: 1.2 !important;
+        padding: 1px 6px !important;
+        min-height: 20px !important;
+        height: 20px !important;
+        line-height: 1.1 !important;
+        border-radius: 6px !important;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stPills"] > div,
+    div[data-testid="stExpanderDetails"] div[data-testid="stPills"] > div {
+        gap: 4px !important;
     }
 
     /* Barra superior de navegación anclada (sticky) al hacer scroll */
@@ -133,7 +144,7 @@ st.markdown(
         font-size: 1.35rem;
         font-weight: 800;
         color: #FFFFFF;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
     }
     .summary-text {
         font-size: 0.95rem;
@@ -142,13 +153,26 @@ st.markdown(
         margin-bottom: 8px;
     }
 
+    /* Caja de Arquitectura Técnica ubicada al pie de la página de Inicio */
+    .tech-card {
+        background-color: #131B2B;
+        border: 1px solid #26334D;
+        border-left: 3px solid #64748B;
+        border-radius: 8px;
+        padding: 12px 18px;
+        margin-top: 14px;
+        font-size: 0.88rem;
+        color: #CBD5E1;
+        line-height: 1.5;
+    }
+
     /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
     .home-card {
         background-color: #131B2B;
         border: 1px solid #26334D;
         border-radius: 12px;
         padding: 14px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -247,7 +271,7 @@ st.markdown(
 
     /* Pie de página alineado abajo a la derecha */
     .footer-box {
-        margin-top: 38px;
+        margin-top: 24px;
         padding-top: 12px;
         border-top: 1px solid #1E293B;
         text-align: right;
@@ -295,11 +319,11 @@ st.markdown(
             padding: 6px 10px 8px 10px !important;
         }
         div[data-testid="stExpanderDetails"] label p {
-            font-size: 0.76rem !important;
+            font-size: 0.74rem !important;
             margin-bottom: 2px !important;
         }
         div[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
-            gap: 0.35rem !important;
+            gap: 0.3rem !important;
         }
         /* Compacta controles (selectboxes y sliders) en celular */
         div[data-testid="stSelectbox"] label p,
@@ -315,7 +339,7 @@ st.markdown(
         div[data-baseweb="popover"] ul {
             max-height: 155px !important;
         }
-        /* Evita que las columnas horizontales internas del simulador se apilen en celular */
+        /* Mantiene en paralelo las columnas internas del simulador en celular */
         div[data-testid="stHorizontalBlock"] {
             flex-wrap: nowrap !important;
             gap: 0.45rem !important;
@@ -388,10 +412,6 @@ def entrenar_simulador(df):
 df = cargar_datos()
 modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simulador(df)
 
-# Calcula el rango de fechas exacto del historial cargado
-fecha_inicio = df["fecha_dt"].min().strftime("%d/%m/%Y")
-fecha_fin = df["fecha_dt"].max().strftime("%d/%m/%Y")
-
 # Inicializa el estado de los filtros para que se conserven al cambiar de pestaña
 arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
 torneos_disponibles = sorted(df["torneo"].unique())
@@ -459,12 +479,12 @@ if es_celular:
         unsafe_allow_html=True,
     )
     if vista_actual in vistas_con_filtros:
-        with st.expander("Filtros de Scouting", expanded=True):
+        with st.expander("Filtros", expanded=True):
             dibujar_controles_filtro(st, compacto=True)
 else:
     # En PC muestra la barra lateral únicamente en las pestañas exploratorias
     if vista_actual in vistas_con_filtros:
-        st.sidebar.markdown("### Filtros de Scouting")
+        st.sidebar.markdown("### Filtros")
         dibujar_controles_filtro(st.sidebar, compacto=False)
     else:
         st.markdown(
@@ -533,9 +553,9 @@ PALETA_ARQUETIPOS = {
     "Caótico": "#A78BFA",   # Violeta claro
 }
 
-# Configuración de interacción para Plotly (bloquea zoom/pan táctil en celular para permitir scroll fluido)
+# Configuración global de Plotly: oculta barra de íconos en PC y móvil y evita bloqueo de scroll táctil
 plotly_config = {
-    "displayModeBar": not es_celular,
+    "displayModeBar": False,
     "scrollZoom": False,
     "doubleClick": False if es_celular else "reset",
 }
@@ -546,36 +566,30 @@ plotly_config = {
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
         st.markdown(
-            f"""
+            """
             <div class="summary-card">
-                <div class="summary-title">Age of Empires II - Competitive Analytics — Player: Sebastian (ID: 2783660)</div>
+                <div class="summary-title">Age of Empires II - Competitive Analytics — Player: Sebastian - ID: 2783660</div>
                 <p class="summary-text">
-                    Scouting táctico sobre <b style="color:#FFFFFF;">{len(df)} partidas competitivas 1v1</b> del jugador 
+                    Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
                     <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
-                    registrados en Liquipedia— disputadas entre el <b style="color:#38BDF8;">{fecha_inicio}</b> 
-                    y el <b style="color:#38BDF8;">{fecha_fin}</b>.
+                    registrados en Liquipedia— disputadas entre el <b style="color:#38BDF8;">22/10/2025</b> 
+                    y el <b style="color:#38BDF8;">18/11/2026</b>.
                 </p>
                 <p class="summary-text">
                     Este proyecto fue diseñado para proveer datos objetivos y visualizaciones interactivas que permitan 
-                    identificar patrones ocultos, fortalezas y debilidades estratégicas, maximizando el impacto de los 
-                    entrenamientos y el rendimiento en series competitivas. Se analizan variables clave como la 
-                    <b style="color:#FFFFFF;">civilización propia y del rival</b>, el <b style="color:#FFFFFF;">arquetipo de mapa</b> 
-                    (Abierto, Agua, Cerrado y Caótico), la <b style="color:#FFFFFF;">duración in-game</b> y el 
-                    <b style="color:#FFFFFF;">momentum en series</b> (impacto tras ganar o perder el mapa previo), y un 
-                    <b style="color:#FFFFFF;">Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
+                    identificar patrones, fortalezas y debilidades estratégicas, para maximizar el impacto de los 
+                    entrenamientos y el rendimiento en series competitivas.
                 </p>
                 <p class="summary-text" style="margin-bottom:0;">
-                    <b style="color:#CBD5E1;">Arquitectura Técnica:</b> Extracción automatizada desde la API de 
-                    <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
-                    <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva 
-                    con <b>Plotly</b> y <b>Streamlit</b>.
+                    Se analizan variables clave como la <b style="color:#FFFFFF;">civilización propia y del rival</b>, 
+                    el <b style="color:#FFFFFF;">arquetipo de mapa</b> (Abierto, Agua, Cerrado y Caótico), la 
+                    <b style="color:#FFFFFF;">duración in-game e impacto tras ganar o perder el game anterior</b>, y un 
+                    <b style="color:#FFFFFF;">Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
-
-        st.markdown("### Explorá las Herramientas del Proyecto")
 
         tarjetas_inicio = [
             {
@@ -587,7 +601,7 @@ if vista_actual == "Inicio":
             {
                 "img": "pest2",
                 "titulo": "Fases & Series",
-                "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del efecto momentum vs. caída tras derrota en series.",
+                "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del impacto tras ganar o perder el partido anterior.",
                 "destino": "Fases & Series",
             },
             {
@@ -598,9 +612,11 @@ if vista_actual == "Inicio":
             },
         ]
 
-        cols_cards = st.columns(3)
-        for col, card in zip(cols_cards, tarjetas_inicio):
-            with col:
+        # En celular se apilan una debajo de la otra; en PC se muestran en 3 columnas
+        contenedores_cards = [st.container() for _ in tarjetas_inicio] if es_celular else st.columns(3)
+
+        for cont, card in zip(contenedores_cards, tarjetas_inicio):
+            with cont:
                 img_uri = cargar_imagen_base64("screenshots", card["img"])
                 destino_url = f"?vista={quote(card['destino'])}"
                 img_tag = (
@@ -620,6 +636,19 @@ if vista_actual == "Inicio":
                     """,
                     unsafe_allow_html=True,
                 )
+
+        # Arquitectura Técnica al final de la página de Inicio, justo antes del footer
+        st.markdown(
+            """
+            <div class="tech-card">
+                <b style="color:#F1F5F9;">Arquitectura Técnica:</b> Extracción automatizada desde la API de 
+                <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
+                <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva 
+                con <b>Plotly</b> y <b>Streamlit</b>.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 # ==============================================================================
 # VISTA 1: MATRIZ DE CIVILIZACIONES Y COUNTERS RIVALES
@@ -823,7 +852,7 @@ elif vista_actual == "Fases & Series":
                         color_discrete_map=PALETA_ARQUETIPOS,
                         markers=True,
                         hover_data={"partidas": True, "winrate": ":.1f"},
-                        labels={"fase_partida": "Etapa In-Game", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
+                        labels={"fase_partida": "", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
                     )
                     fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
                     layout_line = dict(
@@ -833,7 +862,7 @@ elif vista_actual == "Fases & Series":
                         font=dict(color="#F1F5F9"),
                         dragmode=False if es_celular else "zoom",
                         yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        xaxis=dict(title="", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
                         height=350 if es_celular else 430,
                     )
                     if es_celular:
@@ -861,7 +890,7 @@ elif vista_actual == "Fases & Series":
                             "Perdió anterior": "#FF6B6B",
                         },
                         text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
-                        labels={"contexto_serie": "Situación Previa en la Serie", "winrate": "Win Rate (%)"},
+                        labels={"contexto_serie": "", "winrate": "Win Rate (%)"},
                     )
                     fig_serie.update_traces(
                         textposition="outside",
@@ -875,7 +904,7 @@ elif vista_actual == "Fases & Series":
                         font=dict(color="#F1F5F9"),
                         dragmode=False if es_celular else "zoom",
                         yaxis=dict(range=[0, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                        xaxis=dict(title="", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
                         height=350 if es_celular else 430,
                         margin=dict(t=22, b=32, l=36 if es_celular else 50, r=10 if es_celular else 20),
                         showlegend=False,
