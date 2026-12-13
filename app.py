@@ -25,8 +25,14 @@ def detectar_celular():
 
 es_celular = detectar_celular()
 
-# Lista limpia de vistas y estado inicial vinculado por 'key'
-SECCIONES = ["Inicio", "Draft & Matchups", "Fases & Series", "Simulador Predictivo (ML)"]
+# Lista limpia de vistas (coincide con los títulos de las imágenes de Inicio) y estado inicial
+SECCIONES = [
+    "Inicio",
+    "Civilización propia y rival",
+    "Etapa de la partida y efecto bola de nieve",
+    "Simulador de victoria",
+    "Más…",
+]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
 
@@ -80,17 +86,17 @@ st.markdown(
         background-color: #0284C7 !important;
         border-color: #38BDF8 !important;
         color: #FFFFFF !important;
-        font-size: 1.02rem !important;
+        font-size: 0.95rem !important;
         font-weight: 700 !important;
-        padding: 7px 15px !important;
+        padding: 6px 13px !important;
     }
     button[kind="pills"] {
         background-color: #161E2E !important;
         border-color: #334155 !important;
         color: #CBD5E1 !important;
-        font-size: 1.02rem !important;
+        font-size: 0.95rem !important;
         font-weight: 600 !important;
-        padding: 7px 15px !important;
+        padding: 6px 13px !important;
     }
 
     /* Botones mucho más pequeños para los filtros (Sidebar en PC y Expander en Móvil) */
@@ -130,7 +136,7 @@ st.markdown(
         margin-bottom: 8px;
     }
 
-    /* Tarjeta ejecutiva de encabezado en Inicio */
+    /* Tarjeta ejecutiva de encabezado en Inicio con foto a la derecha */
     .summary-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
@@ -138,32 +144,54 @@ st.markdown(
         border-radius: 10px;
         padding: 16px 22px;
         margin-top: 8px;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .summary-left {
+        flex: 1;
     }
     .summary-title {
-        font-size: 1.35rem;
+        font-size: 1.38rem;
         font-weight: 800;
         color: #FFFFFF;
         margin-bottom: 8px;
     }
     .summary-text {
-        font-size: 0.95rem;
+        font-size: 0.96rem;
         color: #CBD5E1;
         line-height: 1.55;
-        margin-bottom: 8px;
+        margin-bottom: 0;
     }
-
-    /* Caja de Arquitectura Técnica ubicada al pie de la página de Inicio */
-    .tech-card {
-        background-color: #131B2B;
+    .summary-right {
+        flex-shrink: 0;
+        text-align: center;
+        background-color: rgba(11, 14, 20, 0.55);
         border: 1px solid #26334D;
-        border-left: 3px solid #64748B;
+        border-radius: 10px;
+        padding: 8px 12px;
+    }
+    .summary-right img {
+        width: 88px;
+        height: 88px;
+        object-fit: cover;
         border-radius: 8px;
-        padding: 12px 18px;
-        margin-top: 14px;
-        font-size: 0.88rem;
-        color: #CBD5E1;
-        line-height: 1.5;
+        border: 1.5px solid #38BDF8;
+        display: block;
+        margin: 0 auto 6px auto;
+    }
+    .summary-caption {
+        font-size: 0.74rem;
+        color: #E2E8F0;
+        line-height: 1.3;
+        font-weight: 600;
+    }
+    .summary-subcaption {
+        font-size: 0.71rem;
+        color: #94A3B8;
+        line-height: 1.3;
     }
 
     /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
@@ -212,7 +240,7 @@ st.markdown(
         transform: scale(1.02);
     }
     .home-card-title {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 700;
         color: #38BDF8;
         margin-bottom: 6px;
@@ -221,7 +249,70 @@ st.markdown(
         font-size: 0.88rem;
         color: #CBD5E1;
         line-height: 1.45;
-        min-height: 62px;
+        min-height: 58px;
+    }
+
+    /* Estilos de la 5ta pestaña: Más… */
+    .about-main-card {
+        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+        border: 1px solid #26334D;
+        border-left: 4px solid #38BDF8;
+        border-radius: 12px;
+        padding: 22px 26px;
+        margin-top: 10px;
+        margin-bottom: 18px;
+    }
+    .about-welcome {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+    .about-body {
+        font-size: 1.02rem;
+        color: #E2E8F0;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+    .about-cta {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #FFFFFF;
+        margin-bottom: 12px;
+    }
+    .contact-links-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 8px;
+    }
+    .contact-pill-btn {
+        display: inline-block;
+        background-color: #162238;
+        border: 1.5px solid #38BDF8;
+        color: #F8FAFC !important;
+        text-decoration: none !important;
+        font-size: 1.05rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        border-radius: 10px;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .contact-pill-btn:hover {
+        background-color: #0284C7;
+        color: #FFFFFF !important;
+    }
+    .about-details-card {
+        background-color: rgba(19, 27, 43, 0.72);
+        border: 1px solid #1E293B;
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 0.83rem;
+        color: #94A3B8;
+        line-height: 1.5;
+    }
+    .about-details-card b {
+        color: #CBD5E1;
     }
 
     /* Tarjetas de KPIs compactas en PC */
@@ -306,8 +397,31 @@ st.markdown(
             margin-bottom: 0.3rem !important;
         }
         button[kind="pillsActive"], button[kind="pills"] {
-            font-size: 0.8rem !important;
-            padding: 5px 8px !important;
+            font-size: 0.76rem !important;
+            padding: 4px 8px !important;
+        }
+        .summary-card {
+            padding: 12px 14px;
+            gap: 12px;
+        }
+        .summary-title {
+            font-size: 1.12rem;
+        }
+        .summary-text {
+            font-size: 0.86rem;
+        }
+        .summary-right {
+            padding: 6px 8px;
+        }
+        .summary-right img {
+            width: 70px;
+            height: 70px;
+        }
+        .summary-caption {
+            font-size: 0.66rem;
+        }
+        .summary-subcaption {
+            font-size: 0.64rem;
         }
         /* Compacta el panel desplegable de filtros en celular */
         div[data-testid="stExpander"] summary {
@@ -358,6 +472,10 @@ st.markdown(
         }
         .home-card-desc {
             min-height: auto;
+        }
+        .contact-pill-btn {
+            font-size: 0.92rem;
+            padding: 8px 14px;
         }
     }
     </style>
@@ -412,15 +530,33 @@ def entrenar_simulador(df):
 df = cargar_datos()
 modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simulador(df)
 
-# Inicializa el estado de los filtros para que se conserven al cambiar de pestaña
-arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
-torneos_disponibles = sorted(df["torneo"].unique())
+# Inicializa los filtros persistentes para que empiecen TODOS seleccionados y no se pierdan al cambiar de pestaña
+arquetipos_disponibles = list(sorted(df["arquetipo_mapa"].unique()))
+torneos_disponibles = list(sorted(df["torneo"].unique()))
+
+if "saved_filtro_arq" not in st.session_state:
+    st.session_state["saved_filtro_arq"] = list(arquetipos_disponibles)
+if "saved_filtro_torneo" not in st.session_state:
+    st.session_state["saved_filtro_torneo"] = list(torneos_disponibles)
+if "saved_filtro_min_civ" not in st.session_state:
+    st.session_state["saved_filtro_min_civ"] = 5
+
 if "filtro_arq" not in st.session_state:
-    st.session_state["filtro_arq"] = arquetipos_disponibles
+    st.session_state["filtro_arq"] = list(st.session_state["saved_filtro_arq"])
 if "filtro_torneo" not in st.session_state:
-    st.session_state["filtro_torneo"] = torneos_disponibles
+    st.session_state["filtro_torneo"] = list(st.session_state["saved_filtro_torneo"])
 if "filtro_min_civ" not in st.session_state:
-    st.session_state["filtro_min_civ"] = 5
+    st.session_state["filtro_min_civ"] = st.session_state["saved_filtro_min_civ"]
+
+
+def guardar_estado_filtros():
+    if "filtro_arq" in st.session_state:
+        st.session_state["saved_filtro_arq"] = list(st.session_state["filtro_arq"])
+    if "filtro_torneo" in st.session_state:
+        st.session_state["saved_filtro_torneo"] = list(st.session_state["filtro_torneo"])
+    if "filtro_min_civ" in st.session_state:
+        st.session_state["saved_filtro_min_civ"] = st.session_state["filtro_min_civ"]
+
 
 # Barra de navegación superior vinculada directamente al estado
 st.pills(
@@ -444,14 +580,18 @@ def dibujar_controles_filtro(contenedor, compacto=False):
     contenedor.pills(
         "Arquetipo de Mapa:",
         options=arquetipos_disponibles,
+        default=st.session_state["saved_filtro_arq"],
         key="filtro_arq",
         selection_mode="multi",
+        on_change=guardar_estado_filtros,
     )
     contenedor.pills(
         "Torneo / Circuito:",
         options=torneos_disponibles,
+        default=st.session_state["saved_filtro_torneo"],
         key="filtro_torneo",
         selection_mode="multi",
+        on_change=guardar_estado_filtros,
     )
     if not compacto:
         contenedor.divider()
@@ -460,11 +600,12 @@ def dibujar_controles_filtro(contenedor, compacto=False):
         min_value=1,
         max_value=15,
         key="filtro_min_civ",
+        on_change=guardar_estado_filtros,
     )
 
 
-# Gestión de filtros según dispositivo y pestaña activa (solo en Draft & Matchups y Fases & Series)
-vistas_con_filtros = ["Draft & Matchups", "Fases & Series"]
+# Gestión de filtros según dispositivo y pestaña activa (solo en las dos pestañas exploratorias)
+vistas_con_filtros = ["Civilización propia y rival", "Etapa de la partida y efecto bola de nieve"]
 
 if es_celular:
     # Oculta completamente la barra lateral y su botón desplegable en celulares
@@ -498,10 +639,10 @@ else:
             unsafe_allow_html=True,
         )
 
-# Aplica los filtros activos al DataFrame
-arquetipos_sel = st.session_state["filtro_arq"]
-torneos_sel = st.session_state["filtro_torneo"]
-min_partidas_civ = st.session_state["filtro_min_civ"]
+# Aplica los filtros activos al DataFrame usando los valores sincronizados
+arquetipos_sel = st.session_state["saved_filtro_arq"]
+torneos_sel = st.session_state["saved_filtro_torneo"]
+min_partidas_civ = st.session_state["saved_filtro_min_civ"]
 df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
 
 
@@ -565,27 +706,36 @@ plotly_config = {
 # ==============================================================================
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
-        st.markdown(
+        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0")
+        foto_perfil_html = (
+            f"""
+            <div class="summary-right">
+                <img src="{foto_perfil_uri}" alt="Sebas">
+                <div class="summary-caption">Sebas (Sebastian- ID: 2783660)</div>
+                <div class="summary-subcaption">País: Uruguay</div>
+            </div>
             """
+            if foto_perfil_uri
+            else """
+            <div class="summary-right">
+                <div class="summary-caption">Sebas (Sebastian- ID: 2783660)</div>
+                <div class="summary-subcaption">País: Uruguay</div>
+            </div>
+            """
+        )
+
+        st.markdown(
+            f"""
             <div class="summary-card">
-                <div class="summary-title">Age of Empires II - Competitive Analytics — Player: Sebastian - ID: 2783660</div>
-                <p class="summary-text">
-                    Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
-                    <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
-                    registrados en Liquipedia— disputadas entre el <b style="color:#38BDF8;">22/10/2025</b> 
-                    y el <b style="color:#38BDF8;">18/11/2026</b>.
-                </p>
-                <p class="summary-text">
-                    Este proyecto fue diseñado para proveer datos objetivos y visualizaciones interactivas que permitan 
-                    identificar patrones, fortalezas y debilidades estratégicas, para maximizar el impacto de los 
-                    entrenamientos y el rendimiento en series competitivas.
-                </p>
-                <p class="summary-text" style="margin-bottom:0;">
-                    Se analizan variables clave como la <b style="color:#FFFFFF;">civilización propia y del rival</b>, 
-                    el <b style="color:#FFFFFF;">arquetipo de mapa</b> (Abierto, Agua, Cerrado y Caótico), la 
-                    <b style="color:#FFFFFF;">duración in-game e impacto tras ganar o perder el game anterior</b>, y un 
-                    <b style="color:#FFFFFF;">Simulador Predictivo basado en Machine Learning (Random Forest)</b>.
-                </p>
+                <div class="summary-left">
+                    <div class="summary-title">Age of Empires II - Competitive Analytics</div>
+                    <p class="summary-text">
+                        ¿Cuánto afecta la civilización elegida? ¿Y la del rival? Después de ganar un partido, 
+                        ¿hay más chances de ganar el siguiente? ¿Se puede ser mejor en un mapa al principio y en otro 
+                        en el mid-game? ¡Explorá y descubrilo!
+                    </p>
+                </div>
+                {foto_perfil_html}
             </div>
             """,
             unsafe_allow_html=True,
@@ -594,21 +744,21 @@ if vista_actual == "Inicio":
         tarjetas_inicio = [
             {
                 "img": "pest1",
-                "titulo": "Draft & Matchups",
-                "desc": "Matriz interactiva de rendimiento por civilización propia (volumen vs. win rate) y efectividad frente a cada civilización rival según el tipo de mapa y torneo.",
-                "destino": "Draft & Matchups",
+                "titulo": "Civilización propia y rival",
+                "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles traen más derrotas que victorias?",
+                "destino": "Civilización propia y rival",
             },
             {
                 "img": "pest2",
-                "titulo": "Fases & Series",
-                "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del impacto tras ganar o perder el partido anterior.",
-                "destino": "Fases & Series",
+                "titulo": "Etapa de la partida y efecto bola de nieve",
+                "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
+                "destino": "Etapa de la partida y efecto bola de nieve",
             },
             {
                 "img": "pest3",
-                "titulo": "Simulador Predictivo (ML)",
-                "desc": "Configurá civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para estimar en vivo la probabilidad de victoria con Random Forest.",
-                "destino": "Simulador Predictivo (ML)",
+                "titulo": "Simulador de victoria",
+                "desc": "Armá tu combo: elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
+                "destino": "Simulador de victoria",
             },
         ]
 
@@ -637,23 +787,10 @@ if vista_actual == "Inicio":
                     unsafe_allow_html=True,
                 )
 
-        # Arquitectura Técnica al final de la página de Inicio, justo antes del footer
-        st.markdown(
-            """
-            <div class="tech-card">
-                <b style="color:#F1F5F9;">Arquitectura Técnica:</b> Extracción automatizada desde la API de 
-                <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
-                <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva 
-                con <b>Plotly</b> y <b>Streamlit</b>.
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
 # ==============================================================================
-# VISTA 1: MATRIZ DE CIVILIZACIONES Y COUNTERS RIVALES
+# VISTA 1: CIVILIZACIÓN PROPIA Y RIVAL
 # ==============================================================================
-elif vista_actual == "Draft & Matchups":
+elif vista_actual == "Civilización propia y rival":
     with st.container(key="vista_draft"):
         wr_actual = render_kpis()
 
@@ -824,9 +961,9 @@ elif vista_actual == "Draft & Matchups":
                 st.plotly_chart(fig_rival, use_container_width=True, key="chart_rival_bar", config=plotly_config)
 
 # ==============================================================================
-# VISTA 2: EVOLUCIÓN POR DURACIÓN Y CONTEXTO DE SERIE
+# VISTA 2: ETAPA DE LA PARTIDA Y EFECTO BOLA DE NIEVE
 # ==============================================================================
-elif vista_actual == "Fases & Series":
+elif vista_actual == "Etapa de la partida y efecto bola de nieve":
     with st.container(key="vista_fases"):
         render_kpis()
 
@@ -912,9 +1049,9 @@ elif vista_actual == "Fases & Series":
                     st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
 
 # ==============================================================================
-# VISTA 3: SIMULADOR PREDICTIVO (PC: CONTROLES IZQ / VISUALES DER | MÓVIL: VISUALES ARRIBA)
+# VISTA 3: SIMULADOR DE VICTORIA
 # ==============================================================================
-elif vista_actual == "Simulador Predictivo (ML)":
+elif vista_actual == "Simulador de victoria":
     with st.container(key="vista_simulador"):
         st.subheader("Simulador de Probabilidad de Victoria")
 
@@ -1120,6 +1257,51 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     key="chart_simulador_bar_pc",
                     config=plotly_config,
                 )
+
+# ==============================================================================
+# VISTA 4: MÁS… (INFORMACIÓN DEL PROYECTO, CONTACTO Y DETALLES TÉCNICOS)
+# ==============================================================================
+elif vista_actual == "Más…":
+    with st.container(key="vista_mas"):
+        st.markdown(
+            """
+            <div class="about-main-card">
+                <div class="about-welcome">¡Bienvenido/a!</div>
+                <p class="about-body">
+                    Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
+                    identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                    y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
+                </p>
+                <div class="about-cta">
+                    ¿Te gustó? ¿Tenés comentarios, ideas, pedidos?<br>
+                    ¡Mandame un mail!
+                </div>
+                <div class="contact-links-row">
+                    <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
+                    <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
+                    <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
+                </div>
+            </div>
+
+            <div class="about-details-card">
+                <p style="margin-bottom:8px;">
+                    <b>Detalles del proyecto:</b><br>
+                    Scouting táctico sobre <b>490 partidas competitivas 1v1</b> del jugador <b>Sebastian (Sebas)</b> —torneos oficiales 
+                    y scrims frente a jugadores registrados en Liquipedia— disputadas entre el <b>22/10/2025</b> y el <b>18/11/2026</b>.
+                </p>
+                <p style="margin-bottom:8px;">
+                    Se analizan variables clave como la civilización propia y del rival, el arquetipo de mapa (Abierto, Agua, Cerrado y Caótico), 
+                    la duración in-game e impacto tras ganar o perder el game anterior, y un simulador predictivo basado en Machine Learning (Random Forest).
+                </p>
+                <p style="margin-bottom:0;">
+                    <b>Arquitectura Técnica:</b><br>
+                    Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
+                    <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva con <b>Plotly</b> y <b>Streamlit</b>.
+                </p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
 
 # Pie de página alineado abajo a la derecha
 st.markdown(
