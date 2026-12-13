@@ -35,12 +35,6 @@ if vista_url in SECCIONES:
     st.session_state["vista_activa"] = vista_url
     st.query_params.clear()
 
-
-# Callback para cambiar de sección desde los botones de la portada en un solo renderizado
-def ir_a_vista(nombre_vista):
-    st.session_state["vista_activa"] = nombre_vista
-
-
 # Inyección de CSS: fondo negro obsidiana, barra anclada, tarjetas cuadradas, footer y ajustes móviles
 st.markdown(
     """
@@ -101,7 +95,7 @@ st.markdown(
         background-color: #131B2B;
         border: 1px solid #26334D;
         border-radius: 10px;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
     }
 
     /* Tarjeta ejecutiva de encabezado en Inicio */
@@ -185,7 +179,7 @@ st.markdown(
         min-height: 62px;
     }
 
-    /* Tarjetas de KPIs compactas */
+    /* Tarjetas de KPIs compactas en PC */
     div[data-testid="stMetric"] {
         background-color: #131B2B;
         border: 1px solid #26334D;
@@ -199,6 +193,35 @@ st.markdown(
     div[data-testid="stMetricValue"] div {
         color: #F8FAFC !important;
         font-size: 1.65rem !important;
+    }
+
+    /* Grilla ultracompacta 2x2 de KPIs para celular */
+    .mobile-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+    .mobile-kpi-item {
+        background-color: #131B2B;
+        border: 1px solid #26334D;
+        border-radius: 7px;
+        padding: 5px 9px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .mobile-kpi-label {
+        font-size: 0.72rem;
+        color: #94A3B8;
+        line-height: 1.15;
+    }
+    .mobile-kpi-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #F8FAFC;
+        margin-left: 6px;
+        white-space: nowrap;
     }
 
     /* Pie de página alineado abajo a la derecha */
@@ -222,17 +245,48 @@ st.markdown(
     /* Ajustes responsivos específicos para pantallas de celular */
     @media (max-width: 768px) {
         .block-container {
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-            padding-top: 2.5rem !important;
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+            padding-top: 2.3rem !important;
         }
         h2, h3 {
-            font-size: 1.2rem !important;
-            line-height: 1.3 !important;
+            font-size: 1.12rem !important;
+            line-height: 1.25 !important;
+            margin-top: 0.35rem !important;
+            margin-bottom: 0.35rem !important;
         }
         button[kind="pillsActive"], button[kind="pills"] {
+            font-size: 0.84rem !important;
+            padding: 5px 9px !important;
+        }
+        /* Compacta el panel desplegable de filtros en celular */
+        div[data-testid="stExpander"] summary {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
             font-size: 0.88rem !important;
-            padding: 6px 10px !important;
+        }
+        div[data-testid="stExpanderDetails"] {
+            padding: 6px 10px 8px 10px !important;
+        }
+        div[data-testid="stExpanderDetails"] button[kind="pillsActive"],
+        div[data-testid="stExpanderDetails"] button[kind="pills"] {
+            font-size: 0.75rem !important;
+            padding: 2px 7px !important;
+        }
+        div[data-testid="stExpanderDetails"] label p {
+            font-size: 0.78rem !important;
+            margin-bottom: 2px !important;
+        }
+        div[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
+            gap: 0.35rem !important;
+        }
+        /* Permite deslizar la página verticalmente sobre los gráficos Plotly sin que se trabe el scroll */
+        div[data-testid="stPlotlyChart"],
+        .js-plotly-plot,
+        .plot-container,
+        .svg-container,
+        .nsewdrag {
+            touch-action: pan-y !important;
         }
         .home-card-desc {
             min-height: auto;
@@ -319,8 +373,9 @@ vista_actual = st.session_state["vista_activa"]
 
 
 # Renderiza los controles de filtro dentro del contenedor indicado (sidebar en PC o expander en móvil)
-def dibujar_controles_filtro(contenedor):
-    contenedor.caption("Activá o desactivá categorías con un clic:")
+def dibujar_controles_filtro(contenedor, compacto=False):
+    if not compacto:
+        contenedor.caption("Activá o desactivá categorías con un clic:")
     contenedor.pills(
         "Arquetipo de Mapa:",
         options=arquetipos_disponibles,
@@ -333,9 +388,10 @@ def dibujar_controles_filtro(contenedor):
         key="filtro_torneo",
         selection_mode="multi",
     )
-    contenedor.divider()
+    if not compacto:
+        contenedor.divider()
     contenedor.slider(
-        "Mínimo de partidas por civilización:",
+        "Mín. partidas por civ:" if compacto else "Mínimo de partidas por civilización:",
         min_value=1,
         max_value=15,
         key="filtro_min_civ",
@@ -358,13 +414,13 @@ if es_celular:
         unsafe_allow_html=True,
     )
     if vista_actual in vistas_con_filtros:
-        with st.expander("Filtros de Scouting (Arquetipo, Torneo y Mínimo de partidas)", expanded=False):
-            dibujar_controles_filtro(st)
+        with st.expander("Filtros de Scouting (tocá para ocultar/mostrar)", expanded=True):
+            dibujar_controles_filtro(st, compacto=True)
 else:
     # En PC muestra la barra lateral únicamente en las pestañas exploratorias
     if vista_actual in vistas_con_filtros:
         st.sidebar.markdown("### Filtros")
-        dibujar_controles_filtro(st.sidebar)
+        dibujar_controles_filtro(st.sidebar, compacto=False)
     else:
         st.markdown(
             """
@@ -384,18 +440,43 @@ min_partidas_civ = st.session_state["filtro_min_civ"]
 df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
 
 
-# Renderiza únicamente las 4 tarjetas de KPIs en las secciones exploratorias
+# Renderiza los 4 KPIs (grilla ultracompacta 2x2 en celular, tarjetas estándar en PC)
 def render_kpis():
-    c1, c2, c3, c4 = st.columns(4)
     total_p = len(df_filtrado)
     wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if total_p > 0 else 0.0
     duracion_med = df_filtrado["min_juego"].median() if total_p > 0 else 0.0
     rivales_unicos = df_filtrado["rival"].nunique()
 
-    c1.metric("Partidas Seleccionadas", f"{total_p}")
-    c2.metric("Win Rate en Selección", f"{wr_actual:.1f}%")
-    c3.metric("Duración Mediana (In-Game)", f"{duracion_med:.1f} min")
-    c4.metric("Rivales Pro Enfrentados", f"{rivales_unicos}")
+    if es_celular:
+        st.markdown(
+            f"""
+            <div class="mobile-kpi-grid">
+                <div class="mobile-kpi-item">
+                    <span class="mobile-kpi-label">Partidas</span>
+                    <span class="mobile-kpi-val">{total_p}</span>
+                </div>
+                <div class="mobile-kpi-item">
+                    <span class="mobile-kpi-label">Win Rate</span>
+                    <span class="mobile-kpi-val">{wr_actual:.1f}%</span>
+                </div>
+                <div class="mobile-kpi-item">
+                    <span class="mobile-kpi-label">Duración Med.</span>
+                    <span class="mobile-kpi-val">{duracion_med:.1f}m</span>
+                </div>
+                <div class="mobile-kpi-item">
+                    <span class="mobile-kpi-label">Rivales Pro</span>
+                    <span class="mobile-kpi-val">{rivales_unicos}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Partidas Seleccionadas", f"{total_p}")
+        c2.metric("Win Rate en Selección", f"{wr_actual:.1f}%")
+        c3.metric("Duración Mediana (In-Game)", f"{duracion_med:.1f} min")
+        c4.metric("Rivales Pro Enfrentados", f"{rivales_unicos}")
     return wr_actual
 
 
@@ -407,8 +488,12 @@ PALETA_ARQUETIPOS = {
     "Caótico": "#A78BFA",   # Violeta claro
 }
 
-# Configuración de interacción para Plotly (oculta barra flotante en celular)
-plotly_config = {"displayModeBar": not es_celular}
+# Configuración de interacción para Plotly (bloquea zoom/pan táctil en celular para permitir scroll fluido)
+plotly_config = {
+    "displayModeBar": not es_celular,
+    "scrollZoom": False,
+    "doubleClick": False if es_celular else "reset",
+}
 
 # ==============================================================================
 # VISTA 0: PORTADA DE INICIO ESTÁTICA Y ACCESO VISUAL A CADA SECCIÓN
@@ -453,21 +538,18 @@ if vista_actual == "Inicio":
                 "titulo": "Draft & Matchups",
                 "desc": "Matriz interactiva de rendimiento por civilización propia (volumen vs. win rate) y efectividad frente a cada civilización rival según el tipo de mapa y torneo.",
                 "destino": "Draft & Matchups",
-                "boton": "Ir a Draft & Matchups →",
             },
             {
                 "img": "pest2",
                 "titulo": "Fases & Series",
                 "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del efecto momentum vs. caída tras derrota en series.",
                 "destino": "Fases & Series",
-                "boton": "Ir a Fases & Series →",
             },
             {
                 "img": "pest3",
                 "titulo": "Simulador Predictivo (ML)",
                 "desc": "Configurá civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para estimar en vivo la probabilidad de victoria con Random Forest.",
                 "destino": "Simulador Predictivo (ML)",
-                "boton": "Abrir Simulador ML →",
             },
         ]
 
@@ -492,13 +574,6 @@ if vista_actual == "Inicio":
                     </div>
                     """,
                     unsafe_allow_html=True,
-                )
-                st.button(
-                    card["boton"],
-                    key=f"btn_{card['img']}",
-                    use_container_width=True,
-                    on_click=ir_a_vista,
-                    args=(card["destino"],),
                 )
 
 # ==============================================================================
@@ -536,7 +611,7 @@ elif vista_actual == "Draft & Matchups":
                         y=civ_stats["winrate"],
                         mode="markers",
                         marker=dict(
-                            size=np.clip(civ_stats["partidas"] * (1.15 if es_celular else 1.4), 12, 38),
+                            size=np.clip(civ_stats["partidas"] * (1.1 if es_celular else 1.4), 11, 38),
                             color=civ_stats["winrate"],
                             colorscale="RdYlGn",
                             cmin=35,
@@ -561,8 +636,8 @@ elif vista_actual == "Draft & Matchups":
                     )
                     if mostrar_etiqueta:
                         es_par = (dup_idx.iloc[idx] % 2 == 0)
-                        ay_offset = -24 if (es_par and row["winrate"] < 92) else 24
-                        ax_offset = -12 if (dup_tot.iloc[idx] > 1 and es_par) else (12 if dup_tot.iloc[idx] > 1 else 0)
+                        ay_offset = -22 if (es_par and row["winrate"] < 92) else 22
+                        ax_offset = -10 if (dup_tot.iloc[idx] > 1 and es_par) else (10 if dup_tot.iloc[idx] > 1 else 0)
 
                         fig_scatter.add_annotation(
                             x=row["x_jitter"],
@@ -574,7 +649,7 @@ elif vista_actual == "Draft & Matchups":
                             arrowwidth=1,
                             ax=ax_offset,
                             ay=ay_offset,
-                            font=dict(color="#F8FAFC", size=10 if es_celular else 11),
+                            font=dict(color="#F8FAFC", size=9.5 if es_celular else 11),
                             bgcolor="rgba(11, 14, 20, 0.72)",
                         )
 
@@ -589,7 +664,7 @@ elif vista_actual == "Draft & Matchups":
                     y=0.98,
                     text=f"<b>--- Media Selección: {wr_actual:.1f}%</b>",
                     showarrow=False,
-                    font=dict(color="#E2E8F0", size=10.5 if es_celular else 11.5),
+                    font=dict(color="#E2E8F0", size=10 if es_celular else 11.5),
                     bgcolor="rgba(19, 27, 43, 0.92)",
                     bordercolor="#475569",
                     borderwidth=1,
@@ -601,6 +676,7 @@ elif vista_actual == "Draft & Matchups":
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
+                    dragmode=False if es_celular else "zoom",
                     xaxis=dict(
                         title="Partidas Jugadas",
                         gridcolor="#1E293B",
@@ -614,8 +690,8 @@ elif vista_actual == "Draft & Matchups":
                         tickfont=dict(color="#CBD5E1"),
                         fixedrange=es_celular,
                     ),
-                    height=430 if es_celular else 540,
-                    margin=dict(t=25, b=35, l=42 if es_celular else 50, r=12 if es_celular else 30),
+                    height=380 if es_celular else 540,
+                    margin=dict(t=20, b=32, l=40 if es_celular else 50, r=10 if es_celular else 30),
                 )
                 st.plotly_chart(fig_scatter, use_container_width=True, key="chart_draft_scatter", config=plotly_config)
             else:
@@ -644,7 +720,8 @@ elif vista_actual == "Draft & Matchups":
                 )
                 fig_rival.update_traces(
                     textposition="outside",
-                    textfont=dict(color="#F8FAFC", size=10.5 if es_celular else 11.5),
+                    textfont=dict(color="#F8FAFC", size=9.5 if es_celular else 11.5),
+                    width=0.62 if es_celular else None,
                     cliponaxis=False,
                 )
                 fig_rival.update_coloraxes(showscale=not es_celular)
@@ -653,19 +730,21 @@ elif vista_actual == "Draft & Matchups":
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
+                    dragmode=False if es_celular else "zoom",
+                    bargap=0.35 if es_celular else 0.2,
                     xaxis=dict(
-                        range=[0, 132 if es_celular else 115],
+                        range=[0, 134 if es_celular else 115],
                         gridcolor="#1E293B",
                         tickfont=dict(color="#CBD5E1"),
                         fixedrange=es_celular,
                     ),
                     yaxis=dict(
                         title="" if es_celular else "Civilización Rival",
-                        tickfont=dict(color="#F1F5F9"),
+                        tickfont=dict(color="#F1F5F9", size=10 if es_celular else 12),
                         fixedrange=es_celular,
                     ),
-                    height=max(360, len(rival_stats) * 28),
-                    margin=dict(t=15, b=35, l=10 if es_celular else 50, r=25 if es_celular else 80),
+                    height=max(240, len(rival_stats) * 18) if es_celular else max(360, len(rival_stats) * 28),
+                    margin=dict(t=12, b=30, l=8 if es_celular else 50, r=20 if es_celular else 80),
                     showlegend=False,
                 )
                 st.plotly_chart(fig_rival, use_container_width=True, key="chart_rival_bar", config=plotly_config)
@@ -707,13 +786,14 @@ elif vista_actual == "Fases & Series":
                         paper_bgcolor="rgba(19, 27, 43, 0.9)",
                         plot_bgcolor="rgba(11, 14, 20, 0.95)",
                         font=dict(color="#F1F5F9"),
+                        dragmode=False if es_celular else "zoom",
                         yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
                         xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        height=390 if es_celular else 430,
+                        height=350 if es_celular else 430,
                     )
                     if es_celular:
                         layout_line["legend"] = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title="")
-                        layout_line["margin"] = dict(t=45, b=35, l=38, r=12)
+                        layout_line["margin"] = dict(t=42, b=32, l=36, r=10)
                     fig_line.update_layout(**layout_line)
                     st.plotly_chart(fig_line, use_container_width=True, key="chart_fases_line", config=plotly_config)
 
@@ -740,7 +820,7 @@ elif vista_actual == "Fases & Series":
                     )
                     fig_serie.update_traces(
                         textposition="outside",
-                        textfont=dict(color="#F8FAFC", size=11 if es_celular else 12),
+                        textfont=dict(color="#F8FAFC", size=10.5 if es_celular else 12),
                         cliponaxis=False,
                     )
                     fig_serie.update_layout(
@@ -748,10 +828,11 @@ elif vista_actual == "Fases & Series":
                         paper_bgcolor="rgba(19, 27, 43, 0.9)",
                         plot_bgcolor="rgba(11, 14, 20, 0.95)",
                         font=dict(color="#F1F5F9"),
+                        dragmode=False if es_celular else "zoom",
                         yaxis=dict(range=[0, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
                         xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        height=390 if es_celular else 430,
-                        margin=dict(t=25, b=35, l=38 if es_celular else 50, r=12 if es_celular else 20),
+                        height=350 if es_celular else 430,
+                        margin=dict(t=22, b=32, l=36 if es_celular else 50, r=10 if es_celular else 20),
                         showlegend=False,
                     )
                     st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
@@ -845,27 +926,18 @@ elif vista_actual == "Simulador Predictivo (ML)":
                     )
                 )
 
-                # Línea punteada indicando la altura máxima (100%)
-                fig_gauge.add_hline(
-                    y=100,
-                    line_dash="dash",
-                    line_color="#CBD5E1",
-                    annotation_text="Máximo (100%)",
-                    annotation_position="top right",
-                    annotation_font_color="#F8FAFC",
-                )
-
                 fig_gauge.update_layout(
                     barmode="overlay",
                     template="plotly_dark",
                     paper_bgcolor="rgba(19, 27, 43, 0.9)",
                     plot_bgcolor="rgba(11, 14, 20, 0.95)",
                     font=dict(color="#F1F5F9"),
-                    height=320 if es_celular else 340,
-                    margin=dict(t=32, b=15, l=45, r=20),
+                    dragmode=False if es_celular else "zoom",
+                    height=300 if es_celular else 340,
+                    margin=dict(t=18, b=15, l=45, r=20),
                     xaxis=dict(showticklabels=False, fixedrange=es_celular),
                     yaxis=dict(
-                        range=[0, 112],
+                        range=[0, 102],
                         ticksuffix="%",
                         gridcolor="#1E293B",
                         tickfont=dict(color="#F1F5F9"),
