@@ -1,5 +1,5 @@
 import base64  # Permite codificar imágenes PNG/JPG en texto base64 para incrustarlas en HTML
-from pathlib import Path  # Permite verificar rutas de archivos de forma multiplataforma
+from pathlib import Path  # Permite resolver rutas de archivos de forma multiplataforma
 from urllib.parse import quote  # Permite codificar nombres de secciones para enlaces URL
 import numpy as np  # Permite calcular desplazamientos (jitter) para evitar solapamientos
 import pandas as pd  # Permite cargar, filtrar y manipular el dataset de partidas
@@ -11,6 +11,8 @@ from sklearn.ensemble import RandomForestClassifier  # Modelo predictivo para el
 
 # Configuración inicial de la página en modo ancho
 st.set_page_config(page_title="AoE2 Analytics | Sebastian", layout="wide")
+
+BASE_DIR = Path(__file__).resolve().parent
 
 
 # Detecta si el usuario accede desde un smartphone leyendo el User-Agent del navegador
@@ -25,14 +27,8 @@ def detectar_celular():
 
 es_celular = detectar_celular()
 
-# Lista limpia de vistas (coincide con los títulos de las imágenes de Inicio) y estado inicial
-SECCIONES = [
-    "Inicio",
-    "Civilización propia y rival",
-    "Etapa de la partida y efecto bola de nieve",
-    "Simulador de victoria",
-    "Más…",
-]
+# Nombres exactos de las 5 pestañas superiores
+SECCIONES = ["Inicio", "Civilizaciones", "Etapa", "Simulador", "Más."]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
 
@@ -50,7 +46,7 @@ MAPA_CONTEXTO_SERIE = {
 }
 OPCIONES_CONTEXTO = ["Primer partido", "Ganó anterior", "Perdió anterior"]
 
-# Inyección de CSS: fondo negro obsidiana, barra anclada, tarjetas cuadradas, footer y ajustes móviles
+# Inyección de CSS: fondo negro obsidiana, barra anclada, tarjetas cuadradas, filtros compactos y footer
 st.markdown(
     """
     <style>
@@ -67,18 +63,14 @@ st.markdown(
         color: #F1F5F9 !important;
     }
 
-    /* Oculta por completo la barra de herramientas flotante de Plotly en PC y móvil */
-    .modebar, .modebar-container {
+    /* Oculta por completo la barra lateral en todo el sitio */
+    section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
         display: none !important;
     }
 
-    /* Barra lateral oscura con borde divisor sobrio (PC) */
-    section[data-testid="stSidebar"] {
-        background-color: #0F141F;
-        border-right: 1px solid #1E293B;
-    }
-    section[data-testid="stSidebar"] * {
-        color: #E2E8F0 !important;
+    /* Oculta la barra de herramientas flotante de Plotly en PC y móvil */
+    .modebar, .modebar-container {
+        display: none !important;
     }
 
     /* Botones de navegación superior (st.pills) en azul/celeste sobrio */
@@ -86,35 +78,17 @@ st.markdown(
         background-color: #0284C7 !important;
         border-color: #38BDF8 !important;
         color: #FFFFFF !important;
-        font-size: 0.95rem !important;
+        font-size: 0.96rem !important;
         font-weight: 700 !important;
-        padding: 6px 13px !important;
+        padding: 6px 14px !important;
     }
     button[kind="pills"] {
         background-color: #161E2E !important;
         border-color: #334155 !important;
         color: #CBD5E1 !important;
-        font-size: 0.95rem !important;
+        font-size: 0.96rem !important;
         font-weight: 600 !important;
-        padding: 6px 13px !important;
-    }
-
-    /* Botones mucho más pequeños para los filtros (Sidebar en PC y Expander en Móvil) */
-    section[data-testid="stSidebar"] button[kind="pillsActive"],
-    section[data-testid="stSidebar"] button[kind="pills"],
-    div[data-testid="stExpanderDetails"] button[kind="pillsActive"],
-    div[data-testid="stExpanderDetails"] button[kind="pills"] {
-        font-size: 0.68rem !important;
-        font-weight: 600 !important;
-        padding: 1px 6px !important;
-        min-height: 20px !important;
-        height: 20px !important;
-        line-height: 1.1 !important;
-        border-radius: 6px !important;
-    }
-    section[data-testid="stSidebar"] div[data-testid="stPills"] > div,
-    div[data-testid="stExpanderDetails"] div[data-testid="stPills"] > div {
-        gap: 4px !important;
+        padding: 6px 14px !important;
     }
 
     /* Barra superior de navegación anclada (sticky) al hacer scroll */
@@ -128,12 +102,49 @@ st.markdown(
         border-bottom: 1px solid #26334D;
     }
 
-    /* Estilo del desplegable superior de filtros usado en smartphone */
-    div[data-testid="stExpander"] {
+    /* Panel de filtros compacto ubicado debajo de los gráficos */
+    .st-key-panel_filtros {
         background-color: #131B2B;
         border: 1px solid #26334D;
         border-radius: 10px;
-        margin-bottom: 8px;
+        padding: 10px 14px 8px 14px;
+        margin-top: 14px;
+    }
+    .st-key-panel_filtros [data-testid="stVerticalBlock"] {
+        gap: 0.25rem !important;
+    }
+    .st-key-panel_filtros label p,
+    .st-key-panel_filtros [data-testid="stWidgetLabel"] p {
+        font-size: 0.74rem !important;
+        font-weight: 600 !important;
+        color: #94A3B8 !important;
+        margin-bottom: 2px !important;
+        line-height: 1.15 !important;
+    }
+    .st-key-panel_filtros button,
+    .st-key-panel_filtros button p,
+    .st-key-panel_filtros button span {
+        font-size: 0.72rem !important;
+        font-weight: 600 !important;
+        line-height: 1.1 !important;
+    }
+    .st-key-panel_filtros button {
+        padding: 2px 8px !important;
+        min-height: 21px !important;
+        height: 21px !important;
+        border-radius: 5px !important;
+    }
+    .st-key-panel_filtros div[data-testid="stPills"] > div {
+        gap: 4px !important;
+    }
+    .st-key-panel_filtros div[data-testid="stSlider"] {
+        padding-top: 0px !important;
+        padding-bottom: 0px !important;
+    }
+    .st-key-panel_filtros div[data-testid="stTickBarMin"],
+    .st-key-panel_filtros div[data-testid="stTickBarMax"],
+    .st-key-panel_filtros div[data-testid="stThumbValue"] {
+        font-size: 0.68rem !important;
     }
 
     /* Tarjeta ejecutiva de encabezado en Inicio con foto a la derecha */
@@ -252,7 +263,7 @@ st.markdown(
         min-height: 58px;
     }
 
-    /* Estilos de la 5ta pestaña: Más… */
+    /* Estilos de la 5ta pestaña: Más. */
     .about-main-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
@@ -397,8 +408,8 @@ st.markdown(
             margin-bottom: 0.3rem !important;
         }
         button[kind="pillsActive"], button[kind="pills"] {
-            font-size: 0.76rem !important;
-            padding: 4px 8px !important;
+            font-size: 0.78rem !important;
+            padding: 4px 9px !important;
         }
         .summary-card {
             padding: 12px 14px;
@@ -423,22 +434,6 @@ st.markdown(
         .summary-subcaption {
             font-size: 0.64rem;
         }
-        /* Compacta el panel desplegable de filtros en celular */
-        div[data-testid="stExpander"] summary {
-            padding-top: 6px !important;
-            padding-bottom: 6px !important;
-            font-size: 0.86rem !important;
-        }
-        div[data-testid="stExpanderDetails"] {
-            padding: 6px 10px 8px 10px !important;
-        }
-        div[data-testid="stExpanderDetails"] label p {
-            font-size: 0.74rem !important;
-            margin-bottom: 2px !important;
-        }
-        div[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
-            gap: 0.3rem !important;
-        }
         /* Compacta controles (selectboxes y sliders) en celular */
         div[data-testid="stSelectbox"] label p,
         div[data-testid="stSlider"] label p {
@@ -449,7 +444,6 @@ st.markdown(
             min-height: 32px !important;
             font-size: 0.82rem !important;
         }
-        /* Limita el alto del menú desplegable para que abra hacia abajo sin tapar los gráficos superiores */
         div[data-baseweb="popover"] ul {
             max-height: 155px !important;
         }
@@ -484,23 +478,32 @@ st.markdown(
 )
 
 
-# Convierte una imagen local (de 'caras/' o 'screenshots/') a base64 para incrustarla en HTML
 @st.cache_data
+def _codificar_archivo_base64(ruta_str, mtime):
+    ruta = Path(ruta_str)
+    datos = ruta.read_bytes()
+    ext = ruta.suffix.lower()
+    mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+    b64 = base64.b64encode(datos).decode("utf-8")
+    return f"data:{mime};base64,{b64}"
+
+
+# Busca la imagen sin importar mayúsculas/minúsculas en la extensión y sin cachear resultados vacíos
 def cargar_imagen_base64(carpeta, nombre_base):
-    for ext in [".png", ".jpg", ".jpeg"]:
-        ruta = Path(carpeta) / f"{nombre_base}{ext}"
-        if ruta.exists():
-            datos = ruta.read_bytes()
-            mime = "image/png" if ext == ".png" else "image/jpeg"
-            b64 = base64.b64encode(datos).decode("utf-8")
-            return f"data:{mime};base64,{b64}"
+    dir_path = BASE_DIR / carpeta
+    if not dir_path.exists():
+        return None
+    extensiones_validas = {".png", ".jpg", ".jpeg", ".webp"}
+    for archivo in dir_path.iterdir():
+        if archivo.is_file() and archivo.stem.lower() == nombre_base.lower() and archivo.suffix.lower() in extensiones_validas:
+            return _codificar_archivo_base64(str(archivo), archivo.stat().st_mtime)
     return None
 
 
 # Carga el dataset procesado con caché y normaliza etiquetas de fecha, fase y contexto de serie
 @st.cache_data
 def cargar_datos():
-    df = pd.read_csv("data/processed/sebas_tournament_clean.csv")
+    df = pd.read_csv(BASE_DIR / "data/processed/sebas_tournament_clean.csv")
     df["fecha_dt"] = pd.to_datetime(df["started_at"])
     bins = [0, 25, 40, 60, 999]
     labels = ["1. Early (<25m)", "2. Mid / Castillos (25-40m)", "3. Late / Imperial (40-60m)", "4. Post-Imp (>60m)"]
@@ -530,33 +533,16 @@ def entrenar_simulador(df):
 df = cargar_datos()
 modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simulador(df)
 
-# Inicializa los filtros persistentes para que empiecen TODOS seleccionados y no se pierdan al cambiar de pestaña
+# Inicializa los filtros para que comiencen TODOS seleccionados y mantengan su estado entre pestañas
 arquetipos_disponibles = list(sorted(df["arquetipo_mapa"].unique()))
 torneos_disponibles = list(sorted(df["torneo"].unique()))
 
-if "saved_filtro_arq" not in st.session_state:
-    st.session_state["saved_filtro_arq"] = list(arquetipos_disponibles)
-if "saved_filtro_torneo" not in st.session_state:
-    st.session_state["saved_filtro_torneo"] = list(torneos_disponibles)
-if "saved_filtro_min_civ" not in st.session_state:
-    st.session_state["saved_filtro_min_civ"] = 5
-
 if "filtro_arq" not in st.session_state:
-    st.session_state["filtro_arq"] = list(st.session_state["saved_filtro_arq"])
+    st.session_state["filtro_arq"] = list(arquetipos_disponibles)
 if "filtro_torneo" not in st.session_state:
-    st.session_state["filtro_torneo"] = list(st.session_state["saved_filtro_torneo"])
+    st.session_state["filtro_torneo"] = list(torneos_disponibles)
 if "filtro_min_civ" not in st.session_state:
-    st.session_state["filtro_min_civ"] = st.session_state["saved_filtro_min_civ"]
-
-
-def guardar_estado_filtros():
-    if "filtro_arq" in st.session_state:
-        st.session_state["saved_filtro_arq"] = list(st.session_state["filtro_arq"])
-    if "filtro_torneo" in st.session_state:
-        st.session_state["saved_filtro_torneo"] = list(st.session_state["filtro_torneo"])
-    if "filtro_min_civ" in st.session_state:
-        st.session_state["saved_filtro_min_civ"] = st.session_state["filtro_min_civ"]
-
+    st.session_state["filtro_min_civ"] = 5
 
 # Barra de navegación superior vinculada directamente al estado
 st.pills(
@@ -572,78 +558,58 @@ if not st.session_state["vista_activa"]:
     st.session_state["vista_activa"] = "Inicio"
 vista_actual = st.session_state["vista_activa"]
 
-
-# Renderiza los controles de filtro dentro del contenedor indicado (sidebar en PC o expander en móvil)
-def dibujar_controles_filtro(contenedor, compacto=False):
-    if not compacto:
-        contenedor.caption("Activá o desactivá categorías con un clic:")
-    contenedor.pills(
-        "Arquetipo de Mapa:",
-        options=arquetipos_disponibles,
-        default=st.session_state["saved_filtro_arq"],
-        key="filtro_arq",
-        selection_mode="multi",
-        on_change=guardar_estado_filtros,
-    )
-    contenedor.pills(
-        "Torneo / Circuito:",
-        options=torneos_disponibles,
-        default=st.session_state["saved_filtro_torneo"],
-        key="filtro_torneo",
-        selection_mode="multi",
-        on_change=guardar_estado_filtros,
-    )
-    if not compacto:
-        contenedor.divider()
-    contenedor.slider(
-        "Mín. partidas por civ:" if compacto else "Mínimo de partidas por civilización:",
-        min_value=1,
-        max_value=15,
-        key="filtro_min_civ",
-        on_change=guardar_estado_filtros,
-    )
-
-
-# Gestión de filtros según dispositivo y pestaña activa (solo en las dos pestañas exploratorias)
-vistas_con_filtros = ["Civilización propia y rival", "Etapa de la partida y efecto bola de nieve"]
-
-if es_celular:
-    # Oculta completamente la barra lateral y su botón desplegable en celulares
-    st.markdown(
-        """
-        <style>
-        section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
-            display: none !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    if vista_actual in vistas_con_filtros:
-        with st.expander("Filtros", expanded=True):
-            dibujar_controles_filtro(st, compacto=True)
-else:
-    # En PC muestra la barra lateral únicamente en las pestañas exploratorias
-    if vista_actual in vistas_con_filtros:
-        st.sidebar.markdown("### Filtros")
-        dibujar_controles_filtro(st.sidebar, compacto=False)
-    else:
-        st.markdown(
-            """
-            <style>
-            section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
-                display: none !important;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-
-# Aplica los filtros activos al DataFrame usando los valores sincronizados
-arquetipos_sel = st.session_state["saved_filtro_arq"]
-torneos_sel = st.session_state["saved_filtro_torneo"]
-min_partidas_civ = st.session_state["saved_filtro_min_civ"]
+# Aplica los filtros activos al DataFrame
+arquetipos_sel = st.session_state["filtro_arq"]
+torneos_sel = st.session_state["filtro_torneo"]
+min_partidas_civ = st.session_state["filtro_min_civ"]
 df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
+
+
+# Renderiza el bloque compacto de filtros debajo de los gráficos en las pestañas 2 y 3
+def render_panel_filtros():
+    with st.container(key="panel_filtros"):
+        if es_celular:
+            st.pills(
+                "Arquetipo de Mapa:",
+                options=arquetipos_disponibles,
+                key="filtro_arq",
+                selection_mode="multi",
+            )
+            st.pills(
+                "Torneo / Circuito:",
+                options=torneos_disponibles,
+                key="filtro_torneo",
+                selection_mode="multi",
+            )
+            st.slider(
+                "Mínimo de partidas por civilización:",
+                min_value=1,
+                max_value=15,
+                key="filtro_min_civ",
+            )
+        else:
+            c_f1, c_f2, c_f3 = st.columns([1.2, 1.35, 0.95], gap="medium")
+            with c_f1:
+                st.pills(
+                    "Arquetipo de Mapa:",
+                    options=arquetipos_disponibles,
+                    key="filtro_arq",
+                    selection_mode="multi",
+                )
+            with c_f2:
+                st.pills(
+                    "Torneo / Circuito:",
+                    options=torneos_disponibles,
+                    key="filtro_torneo",
+                    selection_mode="multi",
+                )
+            with c_f3:
+                st.slider(
+                    "Mín. partidas por civ:",
+                    min_value=1,
+                    max_value=15,
+                    key="filtro_min_civ",
+                )
 
 
 # Renderiza los 4 KPIs (grilla ultracompacta 2x2 en celular, tarjetas estándar en PC)
@@ -706,7 +672,7 @@ plotly_config = {
 # ==============================================================================
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
-        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0.png")
+        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0")
         foto_perfil_html = (
             f"""
             <div class="summary-right">
@@ -744,21 +710,21 @@ if vista_actual == "Inicio":
         tarjetas_inicio = [
             {
                 "img": "pest1",
-                "titulo": "Civilización propia y rival",
+                "titulo": "Draft & Matchups",
                 "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles traen más derrotas que victorias?",
-                "destino": "Civilización propia y rival",
+                "destino": "Civilizaciones",
             },
             {
                 "img": "pest2",
-                "titulo": "Etapa de la partida y efecto bola de nieve",
+                "titulo": "Fases & Series",
                 "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
-                "destino": "Etapa de la partida y efecto bola de nieve",
+                "destino": "Etapa",
             },
             {
                 "img": "pest3",
-                "titulo": "Simulador de victoria",
+                "titulo": "Simulador Predictivo (ML)",
                 "desc": "Armá tu combo: elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
-                "destino": "Simulador de victoria",
+                "destino": "Simulador",
             },
         ]
 
@@ -777,7 +743,7 @@ if vista_actual == "Inicio":
                 st.markdown(
                     f"""
                     <div class="home-card">
-                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['titulo']}">
+                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['destino']}">
                             <div class="square-img-box">{img_tag}</div>
                             <div class="home-card-title">{card["titulo"]}</div>
                         </a>
@@ -788,14 +754,14 @@ if vista_actual == "Inicio":
                 )
 
 # ==============================================================================
-# VISTA 1: CIVILIZACIÓN PROPIA Y RIVAL
+# VISTA 1: CIVILIZACIONES
 # ==============================================================================
-elif vista_actual == "Civilización propia y rival":
+elif vista_actual == "Civilizaciones":
     with st.container(key="vista_draft"):
         wr_actual = render_kpis()
 
         if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de abajo.")
         else:
             st.subheader("Rendimiento de Civilizaciones según Contexto Seleccionado")
 
@@ -908,7 +874,7 @@ elif vista_actual == "Civilización propia y rival":
             else:
                 st.warning("No hay civilizaciones que cumplan el mínimo de partidas con los filtros actuales.")
 
-            # Gráfico de barras horizontales contra civilizaciones rivales (barras delgadas en PC y móvil)
+            # Gráfico de barras horizontales contra civilizaciones rivales
             st.subheader("Win Rate contra Civilizaciones Rivales")
             rival_stats = (
                 df_filtrado.groupby("civ_rival")
@@ -960,15 +926,18 @@ elif vista_actual == "Civilización propia y rival":
                 )
                 st.plotly_chart(fig_rival, use_container_width=True, key="chart_rival_bar", config=plotly_config)
 
+        # Filtros compactos debajo de los gráficos
+        render_panel_filtros()
+
 # ==============================================================================
-# VISTA 2: ETAPA DE LA PARTIDA Y EFECTO BOLA DE NIEVE
+# VISTA 2: ETAPA
 # ==============================================================================
-elif vista_actual == "Etapa de la partida y efecto bola de nieve":
+elif vista_actual == "Etapa":
     with st.container(key="vista_fases"):
         render_kpis()
 
         if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de abajo.")
         else:
             c_izq, c_der = st.columns(2)
 
@@ -1048,10 +1017,13 @@ elif vista_actual == "Etapa de la partida y efecto bola de nieve":
                     )
                     st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
 
+        # Filtros compactos debajo de los gráficos
+        render_panel_filtros()
+
 # ==============================================================================
-# VISTA 3: SIMULADOR DE VICTORIA
+# VISTA 3: SIMULADOR
 # ==============================================================================
-elif vista_actual == "Simulador de victoria":
+elif vista_actual == "Simulador":
     with st.container(key="vista_simulador"):
         st.subheader("Simulador de Probabilidad de Victoria")
 
@@ -1259,9 +1231,9 @@ elif vista_actual == "Simulador de victoria":
                 )
 
 # ==============================================================================
-# VISTA 4: MÁS… (INFORMACIÓN DEL PROYECTO, CONTACTO Y DETALLES TÉCNICOS)
+# VISTA 4: MÁS. (INFORMACIÓN DEL PROYECTO, CONTACTO Y DETALLES TÉCNICOS)
 # ==============================================================================
-elif vista_actual == "Más…":
+elif vista_actual == "Más.":
     with st.container(key="vista_mas"):
         st.markdown(
             """
@@ -1277,7 +1249,7 @@ elif vista_actual == "Más…":
                     ¡Mandame un mail!
                 </div>
                 <div class="contact-links-row">
-                    <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
+                    <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">00felipeporta@gmail.com</a>
                     <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
                     <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
                 </div>
