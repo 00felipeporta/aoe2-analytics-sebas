@@ -727,13 +727,13 @@ if vista_actual == "Inicio":
             {
                 "img": "pest1",
                 "titulo": "Civilización propia y rival",
-                "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles traen más derrotas que victorias?",
+                "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles conviene evitar?",
                 "destino": "Civilizaciones",
             },
             {
                 "img": "pest2",
                 "titulo": "Etapa de la partida y efecto bola de nieve",
-                "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
+                "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa.",
                 "destino": "Etapa",
             },
             {
@@ -1277,10 +1277,7 @@ elif vista_actual == "Más":
                     Scouting táctico sobre <b>490 partidas competitivas 1v1</b> del jugador <b>Sebastian (Sebas)</b> —torneos oficiales 
                     y scrims frente a jugadores registrados en Liquipedia— disputadas entre el <b>22/10/2025</b> y el <b>18/11/2026</b>.
                 </p>
-                <p style="margin-bottom:8px;">
-                    Se analizan variables clave como la civilización propia y del rival, el arquetipo de mapa (Abierto, Agua, Cerrado y Caótico), 
-                    la duración in-game e impacto tras ganar o perder el game anterior, y un simulador predictivo basado en Machine Learning (Random Forest).
-                </p>
+                
                 <p style="margin-bottom:0;">
                     <b>Arquitectura Técnica:</b><br>
                     Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
