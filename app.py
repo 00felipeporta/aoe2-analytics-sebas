@@ -27,7 +27,7 @@ def detectar_celular():
 
 es_celular = detectar_celular()
 
-# Nombres exactos de las 5 pestañas superiores
+# Nombres acortados de las 5 pestañas superiores para que ocupen una sola línea
 SECCIONES = ["Inicio", "Civilizaciones", "Etapa", "Simulador", "Más."]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
@@ -111,7 +111,7 @@ st.markdown(
         margin-top: 14px;
     }
     .st-key-panel_filtros [data-testid="stVerticalBlock"] {
-        gap: 0.25rem !important;
+        gap: 0.3rem !important;
     }
     .st-key-panel_filtros label p,
     .st-key-panel_filtros [data-testid="stWidgetLabel"] p {
@@ -135,6 +135,8 @@ st.markdown(
         border-radius: 5px !important;
     }
     .st-key-panel_filtros div[data-testid="stPills"] > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
         gap: 4px !important;
     }
     .st-key-panel_filtros div[data-testid="stSlider"] {
@@ -488,15 +490,22 @@ def _codificar_archivo_base64(ruta_str, mtime):
     return f"data:{mime};base64,{b64}"
 
 
-# Busca la imagen sin importar mayúsculas/minúsculas en la extensión y sin cachear resultados vacíos
+# Busca la imagen en rutas relativas (BASE_DIR y cwd) sin importar mayúsculas o doble extensión
 def cargar_imagen_base64(carpeta, nombre_base):
-    dir_path = BASE_DIR / carpeta
-    if not dir_path.exists():
-        return None
     extensiones_validas = {".png", ".jpg", ".jpeg", ".webp"}
-    for archivo in dir_path.iterdir():
-        if archivo.is_file() and archivo.stem.lower() == nombre_base.lower() and archivo.suffix.lower() in extensiones_validas:
-            return _codificar_archivo_base64(str(archivo), archivo.stat().st_mtime)
+    candidatos_dir = [BASE_DIR / carpeta, Path.cwd() / carpeta]
+    nombre_obj = nombre_base.lower()
+
+    for dir_path in candidatos_dir:
+        if not dir_path.exists():
+            continue
+        for archivo in dir_path.iterdir():
+            if not archivo.is_file():
+                continue
+            ext = archivo.suffix.lower()
+            stem = archivo.stem.lower()
+            if ext in extensiones_validas and (stem == nombre_obj or stem.startswith(f"{nombre_obj}.")):
+                return _codificar_archivo_base64(str(archivo), archivo.stat().st_mtime)
     return None
 
 
@@ -588,28 +597,28 @@ def render_panel_filtros():
                 key="filtro_min_civ",
             )
         else:
-            c_f1, c_f2, c_f3 = st.columns([1.2, 1.35, 0.95], gap="medium")
-            with c_f1:
+            # En PC: fila 1 (Arquetipo + Slider) y fila 2 (Torneos a ancho completo para que no se corte ninguno)
+            c_top1, c_top2 = st.columns([1.35, 1], gap="large")
+            with c_top1:
                 st.pills(
                     "Arquetipo de Mapa:",
                     options=arquetipos_disponibles,
                     key="filtro_arq",
                     selection_mode="multi",
                 )
-            with c_f2:
-                st.pills(
-                    "Torneo / Circuito:",
-                    options=torneos_disponibles,
-                    key="filtro_torneo",
-                    selection_mode="multi",
-                )
-            with c_f3:
+            with c_top2:
                 st.slider(
-                    "Mín. partidas por civ:",
+                    "Mínimo de partidas por civilización:",
                     min_value=1,
                     max_value=15,
                     key="filtro_min_civ",
                 )
+            st.pills(
+                "Torneo / Circuito:",
+                options=torneos_disponibles,
+                key="filtro_torneo",
+                selection_mode="multi",
+            )
 
 
 # Renderiza los 4 KPIs (grilla ultracompacta 2x2 en celular, tarjetas estándar en PC)
@@ -710,19 +719,19 @@ if vista_actual == "Inicio":
         tarjetas_inicio = [
             {
                 "img": "pest1",
-                "titulo": "Draft & Matchups",
+                "titulo": "Civilización propia y rival",
                 "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles traen más derrotas que victorias?",
                 "destino": "Civilizaciones",
             },
             {
                 "img": "pest2",
-                "titulo": "Fases & Series",
+                "titulo": "Etapa de la partida y efecto bola de nieve",
                 "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
                 "destino": "Etapa",
             },
             {
                 "img": "pest3",
-                "titulo": "Simulador Predictivo (ML)",
+                "titulo": "Simulador de victoria",
                 "desc": "Armá tu combo: elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
                 "destino": "Simulador",
             },
