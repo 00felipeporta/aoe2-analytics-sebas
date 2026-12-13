@@ -28,7 +28,7 @@ def detectar_celular():
 es_celular = detectar_celular()
 
 # Nombres acortados de las 5 pestañas superiores para que ocupen una sola línea
-SECCIONES = ["Inicio", "Civilizaciones", "Etapa", "Simulador", "Más."]
+SECCIONES = ["Inicio", "Civilizaciones", "Etapa", "Simulador", "Más"]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
 
@@ -149,7 +149,7 @@ st.markdown(
         font-size: 0.68rem !important;
     }
 
-    /* Tarjeta ejecutiva de encabezado en Inicio con foto a la derecha */
+    /* Tarjeta ejecutiva de encabezado en Inicio: Grid adaptable entre PC y Mobile */
     .summary-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
@@ -158,28 +158,34 @@ st.markdown(
         padding: 16px 22px;
         margin-top: 8px;
         margin-bottom: 18px;
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "title photo"
+            "text photo";
+        column-gap: 22px;
+        row-gap: 8px;
         align-items: center;
-        justify-content: space-between;
-        gap: 20px;
-    }
-    .summary-left {
-        flex: 1;
     }
     .summary-title {
-        font-size: 1.38rem;
+        grid-area: title;
+        font-size: 1.35rem;
         font-weight: 800;
         color: #FFFFFF;
-        margin-bottom: 8px;
+        line-height: 1.25;
+        margin: 0;
     }
     .summary-text {
-        font-size: 0.96rem;
-        color: #CBD5E1;
-        line-height: 1.55;
-        margin-bottom: 0;
+        grid-area: text;
+    }
+    .summary-text p {
+        font-size: 0.96rem !important;
+        color: #CBD5E1 !important;
+        line-height: 1.55 !important;
+        margin-top: 0;
     }
     .summary-right {
-        flex-shrink: 0;
+        grid-area: photo;
         text-align: center;
         background-color: rgba(11, 14, 20, 0.55);
         border: 1px solid #26334D;
@@ -265,7 +271,7 @@ st.markdown(
         min-height: 58px;
     }
 
-    /* Estilos de la 5ta pestaña: Más. */
+    /* Estilos de la 5ta pestaña: Más */
     .about-main-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
@@ -413,28 +419,37 @@ st.markdown(
             font-size: 0.78rem !important;
             padding: 4px 9px !important;
         }
+        /* En celular: título e imagen a la misma altura arriba, y texto en una sola columna debajo */
         .summary-card {
+            grid-template-columns: 1fr auto;
+            grid-template-areas:
+                "title photo"
+                "text text";
+            column-gap: 12px;
+            row-gap: 10px;
             padding: 12px 14px;
-            gap: 12px;
+            align-items: center;
         }
         .summary-title {
-            font-size: 1.12rem;
+            font-size: 1.05rem;
+            line-height: 1.25;
         }
-        .summary-text {
-            font-size: 0.86rem;
+        .summary-text p {
+            font-size: 0.86rem !important;
+            line-height: 1.48 !important;
         }
         .summary-right {
             padding: 6px 8px;
         }
         .summary-right img {
-            width: 70px;
-            height: 70px;
+            width: 68px;
+            height: 68px;
         }
         .summary-caption {
-            font-size: 0.66rem;
+            font-size: 0.65rem;
         }
         .summary-subcaption {
-            font-size: 0.64rem;
+            font-size: 0.63rem;
         }
         /* Compacta controles (selectboxes y sliders) en celular */
         div[data-testid="stSelectbox"] label p,
@@ -682,35 +697,27 @@ plotly_config = {
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
         foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0")
-        foto_perfil_html = (
-            f"""
-            <div class="summary-right">
-                <img src="{foto_perfil_uri}" alt="Sebas">
-                <div class="summary-caption">Sebas (Sebastian- ID: 2783660)</div>
-                <div class="summary-subcaption">País: Uruguay</div>
-            </div>
-            """
-            if foto_perfil_uri
-            else """
-            <div class="summary-right">
-                <div class="summary-caption">Sebas (Sebastian- ID: 2783660)</div>
-                <div class="summary-subcaption">País: Uruguay</div>
-            </div>
-            """
-        )
+        img_perfil_tag = f'<img src="{foto_perfil_uri}" alt="Sebas">' if foto_perfil_uri else ""
 
         st.markdown(
             f"""
             <div class="summary-card">
-                <div class="summary-left">
-                    <div class="summary-title">Age of Empires II - Competitive Analytics</div>
-                    <p class="summary-text">
-                        ¿Cuánto afecta la civilización elegida? ¿Y la del rival? Después de ganar un partido, 
-                        ¿hay más chances de ganar el siguiente? ¿Se puede ser mejor en un mapa al principio y en otro 
-                        en el mid-game? ¡Explorá y descubrilo!
+                <div class="summary-title">Age of Empires II - Competitive Analytics - Player: Sebas #10 del Mundo</div>
+                <div class="summary-right">
+                    {img_perfil_tag}
+                    <div class="summary-caption">Player: Sebastian</div>
+                    <div class="summary-subcaption">ID: 2783660</div>
+                    <div class="summary-subcaption">País: Uruguay</div>
+                </div>
+                <div class="summary-text">
+                    <p style="margin-bottom:6px;">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
+                    <p style="margin-bottom:0;">
+                        Análisis de variables clave como la <b style="color:#FFFFFF;">civilización propia y del rival</b>, 
+                        el <b style="color:#FFFFFF;">arquetipo de mapa</b> (Abierto, Agua, Cerrado y Caótico), la 
+                        <b style="color:#FFFFFF;">duración in-game</b> e impacto tras ganar o perder el game anterior. 
+                        <b style="color:#FFFFFF;">Simulador predictivo basado en Machine Learning (Random Forest)</b>.
                     </p>
                 </div>
-                {foto_perfil_html}
             </div>
             """,
             unsafe_allow_html=True,
@@ -1240,9 +1247,9 @@ elif vista_actual == "Simulador":
                 )
 
 # ==============================================================================
-# VISTA 4: MÁS. (INFORMACIÓN DEL PROYECTO, CONTACTO Y DETALLES TÉCNICOS)
+# VISTA 4: MÁS (INFORMACIÓN DEL PROYECTO, CONTACTO Y DETALLES TÉCNICOS)
 # ==============================================================================
-elif vista_actual == "Más.":
+elif vista_actual == "Más":
     with st.container(key="vista_mas"):
         st.markdown(
             """
