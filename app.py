@@ -1453,9 +1453,9 @@ elif vista_actual == "Acerca de":
                         <div>
                             <div class="about-card-title">Acerca del Proyecto</div>
                             <p class="about-body">
-                                La idea detrás de este proyecto nació con un objetivo claro: transformar el historial competitivo de 
+                                Este proyecto nació con la idea de transformar el historial competitivo de 
                                 <b style="color:#FFFFFF;">Sebas</b> —uno de los Top 5 del mundo, uruguayo y orgullo latinoamericano— 
-                                en información accionable. A través de datos reales y visualizaciones interactivas, busca detectar 
+                                en información analizable. A través de datos reales y visualizaciones interactivas, busca detectar 
                                 patrones de juego, puntos fuertes y aspectos a ajustar para potenciar tanto la preparación como el 
                                 rendimiento en series de torneo.
                             </p>
