@@ -328,43 +328,46 @@ st.markdown(
             min-height: 58px;
         }
 
-        /* Estilos de la 5ta pestaña: Acerca de */
+        /* Bloque único de la 5ta pestaña: Acerca de */
         .about-main-card {
             background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
             border: 1px solid #26334D;
             border-left: 4px solid #38BDF8;
             border-radius: 12px;
-            padding: 22px 26px;
+            padding: 24px 28px;
             margin-top: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
         .about-welcome {
-            font-size: 1.4rem;
+            font-size: 1.42rem;
             font-weight: 800;
             color: #FFFFFF;
             margin-bottom: 10px;
         }
-        .about-body {
-            font-size: 1.02rem;
-            color: #E2E8F0;
-            line-height: 1.6;
-            margin-bottom: 16px;
-        }
-        .about-project-box {
-            background-color: rgba(11, 14, 20, 0.55);
-            border: 1px solid #1E293B;
-            border-radius: 9px;
-            padding: 14px 16px;
-            margin-bottom: 18px;
-            font-size: 0.9rem;
-            color: #CBD5E1;
-            line-height: 1.55;
-        }
-        .about-project-title {
-            font-size: 0.96rem;
+        .about-section-heading {
+            font-size: 1.12rem;
             font-weight: 700;
             color: #38BDF8;
+            margin-top: 18px;
             margin-bottom: 6px;
+        }
+        .about-body {
+            font-size: 0.98rem;
+            color: #E2E8F0;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .about-me-name {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+        .about-me-line {
+            font-size: 0.96rem;
+            color: #CBD5E1;
+            line-height: 1.5;
+            margin: 0;
         }
         .about-cta {
             font-size: 1.05rem;
@@ -419,27 +422,6 @@ st.markdown(
             border: none;
             border-top: 1px solid #26334D;
             margin: 18px 0 16px 0;
-        }
-        .about-me-card {
-            background-color: #131B2B;
-            border: 1px solid #26334D;
-            border-radius: 10px;
-            padding: 16px 22px;
-            font-size: 0.94rem;
-            color: #CBD5E1;
-            line-height: 1.55;
-        }
-        .about-me-title {
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: #38BDF8;
-            margin-bottom: 4px;
-        }
-        .about-me-name {
-            font-size: 1.02rem;
-            font-weight: 700;
-            color: #FFFFFF;
-            margin-bottom: 4px;
         }
 
         /* Tarjetas de KPIs compactas en PC */
@@ -607,6 +589,9 @@ st.markdown(
             }
             .home-card-desc {
                 min-height: auto;
+            }
+            .about-main-card {
+                padding: 16px 18px;
             }
             .contact-pill-btn,
             .kofi-pill-btn {
@@ -1403,7 +1388,7 @@ elif vista_actual == "Simulador":
                 )
 
 # ==============================================================================
-# VISTA 4: ACERCA DE (INFORMACIÓN DEL PROYECTO, CONTACTO, KO-FI Y ACERCA DE MÍ)
+# VISTA 4: ACERCA DE (TODO UNIFICADO EN UN ÚNICO BLOQUE)
 # ==============================================================================
 elif vista_actual == "Acerca de":
     with st.container(key="vista_acerca_de"):
@@ -1417,21 +1402,24 @@ elif vista_actual == "Acerca de":
                         identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
                         y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
                     </p>
-                    <div class="about-project-box">
-                        <div class="about-project-title">Detalles del proyecto:</div>
-                        <p style="margin-bottom:8px;">
-                            Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
-                            <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
-                            registrados en Liquipedia— disputadas entre el <b style="color:#FFFFFF;">22/10/2025</b> y el 
-                            <b style="color:#FFFFFF;">18/11/2026</b>.
-                        </p>
-                        <p style="margin-bottom:0;">
-                            Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b style="color:#FFFFFF;">Python</b>, 
-                            modelado relacional y cálculo estadístico en <b style="color:#FFFFFF;">PostgreSQL</b>, entrenamiento 
-                            predictivo con <b style="color:#FFFFFF;">Scikit-Learn</b> y visualización interactiva con 
-                            <b style="color:#FFFFFF;">Plotly</b> y <b style="color:#FFFFFF;">Streamlit</b>.
-                        </p>
-                    </div>
+                    <div class="about-section-heading">Detalles del proyecto:</div>
+                    <p class="about-body">
+                        Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
+                        <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
+                        registrados en Liquipedia— disputadas entre el <b style="color:#FFFFFF;">22/10/2025</b> y el 
+                        <b style="color:#FFFFFF;">18/11/2026</b>.
+                    </p>
+                    <p class="about-body">
+                        Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b style="color:#FFFFFF;">Python</b>, 
+                        modelado relacional y cálculo estadístico en <b style="color:#FFFFFF;">PostgreSQL</b>, entrenamiento 
+                        predictivo con <b style="color:#FFFFFF;">Scikit-Learn</b> y visualización interactiva con 
+                        <b style="color:#FFFFFF;">Plotly</b> y <b style="color:#FFFFFF;">Streamlit</b>.
+                    </p>
+                    <div class="about-section-heading">Acerca de mí</div>
+                    <div class="about-me-name">Felipe Porta</div>
+                    <p class="about-me-line">Me encantan los datos, los juegos y la música.</p>
+                    <p class="about-me-line">Analista de datos, docente y estudiante.</p>
+                    <hr class="about-divider">
                     <div class="about-cta">
                         ¿Tenés comentarios, ideas, pedidos?<br>
                         ¡Escribime!
@@ -1451,12 +1439,6 @@ elif vista_actual == "Acerca de":
                     <div class="contact-row-single" style="margin-bottom: 0;">
                         <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ Buy me a coffee! · ko-fi.com/datafp</a>
                     </div>
-                </div>
-                <div class="about-me-card">
-                    <div class="about-me-title">Acerca de mí</div>
-                    <div class="about-me-name">Felipe Porta</div>
-                    <div>Me encantan los datos, los juegos y la música.</div>
-                    <div>Analista de datos, docente y estudiante.</div>
                 </div>
                 """
             ).strip(),
