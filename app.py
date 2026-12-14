@@ -1,5 +1,5 @@
 import base64  # Permite codificar imágenes PNG/JPG en texto base64 para incrustarlas en HTML
-from pathlib import Path  # Permite verificar rutas de archivos de forma multiplataforma
+from pathlib import Path  # Permite resolver rutas de archivos de forma multiplataforma
 from urllib.parse import quote  # Permite codificar nombres de secciones para enlaces URL
 import numpy as np  # Permite calcular desplazamientos (jitter) para evitar solapamientos
 import pandas as pd  # Permite cargar, filtrar y manipular el dataset de partidas
@@ -11,6 +11,8 @@ from sklearn.ensemble import RandomForestClassifier  # Modelo predictivo para el
 
 # Configuración inicial de la página en modo ancho
 st.set_page_config(page_title="AoE2 Analytics | Sebastian", layout="wide")
+
+BASE_DIR = Path(__file__).resolve().parent
 
 
 # Detecta si el usuario accede desde un smartphone leyendo el User-Agent del navegador
@@ -25,14 +27,8 @@ def detectar_celular():
 
 es_celular = detectar_celular()
 
-# Lista limpia de vistas y estado inicial vinculado por 'key'
-SECCIONES = [
-    "Inicio",
-    "Draft & Matchups",
-    "Fases & Series",
-    "Simulador Predictivo (ML)",
-    "Acerca de",
-]
+# Nombres acortados de las 5 pestañas superiores para que entren en una sola línea
+SECCIONES = ["Inicio", "Civilizaciones", "Etapa", "Simulador", "Acerca de"]
 if "vista_activa" not in st.session_state or st.session_state["vista_activa"] not in SECCIONES:
     st.session_state["vista_activa"] = "Inicio"
 
@@ -50,7 +46,7 @@ MAPA_CONTEXTO_SERIE = {
 }
 OPCIONES_CONTEXTO = ["Primer partido", "Ganó anterior", "Perdió anterior"]
 
-# Inyección de CSS: fondo negro obsidiana, barra anclada en una línea, tarjetas y ajustes móviles
+# Inyección de CSS: fondo negro obsidiana, barra anclada en una línea, tarjetas cuadradas, filtros compactos y footer
 st.markdown(
     """
     <style>
@@ -67,71 +63,18 @@ st.markdown(
         color: #F1F5F9 !important;
     }
 
-    /* Barra lateral oscura con borde divisor sobrio (PC) */
-    section[data-testid="stSidebar"] {
-        background-color: #0F141F;
-        border-right: 1px solid #1E293B;
-    }
-    section[data-testid="stSidebar"] * {
-        color: #E2E8F0 !important;
+    /* Oculta por completo la barra lateral en todo el sitio */
+    section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
+        display: none !important;
     }
 
-    /* Fuerza a que todas las pestañas superiores entren en UNA sola línea sin saltar de renglón */
-    div[data-testid="stPills"] > div,
-    div[data-testid="stPills"] [role="radiogroup"],
-    div[data-testid="stPills"] [role="listbox"] {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        gap: 6px !important;
-        overflow-x: auto !important;
-        scrollbar-width: none;
-    }
-    div[data-testid="stPills"] > div::-webkit-scrollbar {
-        display: none;
+    /* Oculta la barra de herramientas flotante de Plotly en PC y móvil */
+    .modebar, .modebar-container {
+        display: none !important;
     }
 
-    /* Botones de navegación superior (st.pills) en azul/celeste sobrio */
-    button[kind="pillsActive"] {
-        background-color: #0284C7 !important;
-        border-color: #38BDF8 !important;
-        color: #FFFFFF !important;
-        font-size: 0.95rem !important;
-        font-weight: 700 !important;
-        padding: 6px 13px !important;
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-    }
-    button[kind="pills"] {
-        background-color: #161E2E !important;
-        border-color: #334155 !important;
-        color: #CBD5E1 !important;
-        font-size: 0.95rem !important;
-        font-weight: 600 !important;
-        padding: 6px 13px !important;
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-    }
-
-    /* Botones pequeños para los filtros (Sidebar en PC y Expander en Móvil) */
-    section[data-testid="stSidebar"] div[data-testid="stPills"] > div,
-    div[data-testid="stExpanderDetails"] div[data-testid="stPills"] > div {
-        flex-wrap: wrap !important;
-        gap: 4px !important;
-    }
-    section[data-testid="stSidebar"] button[kind="pillsActive"],
-    section[data-testid="stSidebar"] button[kind="pills"],
-    div[data-testid="stExpanderDetails"] button[kind="pillsActive"],
-    div[data-testid="stExpanderDetails"] button[kind="pills"] {
-        font-size: 0.74rem !important;
-        font-weight: 600 !important;
-        padding: 2px 8px !important;
-        min-height: 24px !important;
-        line-height: 1.2 !important;
-    }
-
-    /* Barra superior de navegación anclada (sticky) al hacer scroll */
-    div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
+    /* Barra superior de navegación anclada (sticky) siempre en UNA sola línea */
+    .st-key-nav_principal {
         position: sticky;
         top: 2.9rem;
         z-index: 999;
@@ -140,59 +83,189 @@ st.markdown(
         padding: 8px 4px 6px 4px;
         border-bottom: 1px solid #26334D;
     }
+    .st-key-nav_principal div[data-testid="stPills"] > div {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+    }
+    .st-key-nav_principal div[data-testid="stPills"] > div::-webkit-scrollbar {
+        display: none !important;
+    }
+    .st-key-nav_principal button {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+    }
+    .st-key-nav_principal button[kind="pillsActive"] {
+        background-color: #0284C7 !important;
+        border-color: #38BDF8 !important;
+        color: #FFFFFF !important;
+        font-size: 0.95rem !important;
+        font-weight: 700 !important;
+        padding: 6px 14px !important;
+    }
+    .st-key-nav_principal button[kind="pills"] {
+        background-color: #161E2E !important;
+        border-color: #334155 !important;
+        color: #CBD5E1 !important;
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        padding: 6px 14px !important;
+    }
 
-    /* Estilo del desplegable superior de filtros usado en smartphone */
-    div[data-testid="stExpander"] {
+    /* Panel de filtros compacto ubicado debajo de los gráficos */
+    .st-key-panel_filtros {
         background-color: #131B2B;
         border: 1px solid #26334D;
         border-radius: 10px;
-        margin-bottom: 8px;
+        padding: 10px 14px 8px 14px;
+        margin-top: 14px;
+        margin-bottom: 14px;
+    }
+    .st-key-panel_filtros [data-testid="stVerticalBlock"] {
+        gap: 0.3rem !important;
+    }
+    .st-key-panel_filtros label p,
+    .st-key-panel_filtros [data-testid="stWidgetLabel"] p {
+        font-size: 0.74rem !important;
+        font-weight: 600 !important;
+        color: #94A3B8 !important;
+        margin-bottom: 2px !important;
+        line-height: 1.15 !important;
+    }
+    .st-key-panel_filtros button,
+    .st-key-panel_filtros button p,
+    .st-key-panel_filtros button span {
+        font-size: 0.72rem !important;
+        font-weight: 600 !important;
+        line-height: 1.1 !important;
+    }
+    .st-key-panel_filtros button {
+        padding: 2px 8px !important;
+        min-height: 21px !important;
+        height: 21px !important;
+        border-radius: 5px !important;
+    }
+    .st-key-panel_filtros button[kind="pillsActive"] {
+        background-color: #0284C7 !important;
+        border-color: #38BDF8 !important;
+        color: #FFFFFF !important;
+    }
+    .st-key-panel_filtros button[kind="pills"] {
+        background-color: #161E2E !important;
+        border-color: #334155 !important;
+        color: #CBD5E1 !important;
+    }
+    .st-key-panel_filtros div[data-testid="stPills"] > div {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+    .st-key-panel_filtros div[data-testid="stSlider"] {
+        padding-top: 0px !important;
+        padding-bottom: 0px !important;
+    }
+    .st-key-panel_filtros div[data-testid="stTickBarMin"],
+    .st-key-panel_filtros div[data-testid="stTickBarMax"],
+    .st-key-panel_filtros div[data-testid="stThumbValue"] {
+        font-size: 0.68rem !important;
     }
 
-    /* Tarjeta ejecutiva de encabezado en Inicio con jerarquía tipográfica mejorada */
+    /* Tarjeta ejecutiva de encabezado en Inicio: Grid adaptable entre PC y Mobile */
     .summary-card {
         background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
         border: 1px solid #26334D;
         border-left: 4px solid #38BDF8;
         border-radius: 10px;
-        padding: 20px 24px;
+        padding: 18px 22px;
         margin-top: 8px;
         margin-bottom: 18px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "title photo"
+            "text photo";
+        column-gap: 24px;
+        row-gap: 10px;
+        align-items: center;
     }
-    .summary-main-title {
-        font-size: 1.65rem;
+    .summary-header-left {
+        grid-area: title;
+    }
+    .summary-title {
+        font-size: 1.52rem;
         font-weight: 800;
         color: #FFFFFF;
         line-height: 1.2;
-        margin-bottom: 4px;
+        margin: 0 0 4px 0;
+        letter-spacing: -0.01em;
     }
     .summary-subtitle {
-        font-size: 1.12rem;
-        font-weight: 600;
+        font-size: 1.05rem;
+        font-weight: 700;
         color: #38BDF8;
-        margin-bottom: 14px;
+        line-height: 1.3;
+        margin: 0;
     }
     .summary-text {
-        font-size: 0.97rem;
-        color: #E2E8F0;
-        line-height: 1.5;
-        margin-bottom: 10px;
+        grid-area: text;
     }
-    .summary-list {
-        margin: 4px 0 14px 20px;
-        padding: 0;
+    .summary-lead {
+        font-size: 0.96rem !important;
+        color: #E2E8F0 !important;
+        line-height: 1.5 !important;
+        margin: 0 0 8px 0 !important;
+    }
+    .summary-list-title {
+        font-size: 0.94rem !important;
+        color: #CBD5E1 !important;
+        font-weight: 600 !important;
+        margin: 0 0 4px 0 !important;
+    }
+    .summary-bullets {
+        margin: 0 0 10px 0;
+        padding-left: 20px;
         color: #CBD5E1;
-        font-size: 0.94rem;
-        line-height: 1.6;
+        font-size: 0.93rem;
+        line-height: 1.5;
     }
-    .summary-list li {
-        margin-bottom: 3px;
+    .summary-bullets li {
+        margin-bottom: 2px;
     }
     .summary-sim-note {
-        font-size: 0.92rem;
+        font-size: 0.92rem !important;
+        color: #94A3B8 !important;
         font-style: italic;
+        margin: 0 !important;
+    }
+    .summary-right {
+        grid-area: photo;
+        text-align: center;
+        background-color: rgba(11, 14, 20, 0.55);
+        border: 1px solid #26334D;
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+    .summary-right img {
+        width: 92px;
+        height: 92px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1.5px solid #38BDF8;
+        display: block;
+        margin: 0 auto 6px auto;
+    }
+    .summary-caption {
+        font-size: 0.75rem;
+        color: #E2E8F0;
+        line-height: 1.3;
+        font-weight: 600;
+    }
+    .summary-subcaption {
+        font-size: 0.72rem;
         color: #94A3B8;
-        margin: 0;
+        line-height: 1.3;
     }
 
     /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
@@ -201,7 +274,7 @@ st.markdown(
         border: 1px solid #26334D;
         border-radius: 12px;
         padding: 14px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -241,7 +314,7 @@ st.markdown(
         transform: scale(1.02);
     }
     .home-card-title {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 700;
         color: #38BDF8;
         margin-bottom: 6px;
@@ -250,40 +323,120 @@ st.markdown(
         font-size: 0.88rem;
         color: #CBD5E1;
         line-height: 1.45;
-        min-height: 62px;
+        min-height: 58px;
     }
 
-    /* Grilla 2x2 de KPIs dentro de la barra lateral (PC) debajo de los filtros */
-    .sidebar-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-        margin-top: 8px;
+    /* Estilos de la 5ta pestaña: Acerca de */
+    .about-main-card {
+        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+        border: 1px solid #26334D;
+        border-left: 4px solid #38BDF8;
+        border-radius: 12px;
+        padding: 22px 26px;
+        margin-top: 10px;
+        margin-bottom: 18px;
     }
-    .sidebar-kpi-item {
+    .about-welcome {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        margin-bottom: 10px;
+    }
+    .about-body {
+        font-size: 1.02rem;
+        color: #E2E8F0;
+        line-height: 1.6;
+        margin-bottom: 18px;
+    }
+    .about-cta {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #FFFFFF;
+        line-height: 1.4;
+        margin-bottom: 10px;
+    }
+    .contact-row-single {
+        display: flex;
+        margin-bottom: 10px;
+    }
+    .contact-row-double {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+    .contact-pill-btn {
+        display: inline-block;
+        background-color: #162238;
+        border: 1.5px solid #38BDF8;
+        color: #F8FAFC !important;
+        text-decoration: none !important;
+        font-size: 1.02rem;
+        font-weight: 700;
+        padding: 9px 18px;
+        border-radius: 10px;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .contact-pill-btn:hover {
+        background-color: #0284C7;
+        color: #FFFFFF !important;
+    }
+    .kofi-pill-btn {
+        display: inline-block;
+        background-color: #1E293B;
+        border: 1.5px solid #FFD166;
+        color: #FFD166 !important;
+        text-decoration: none !important;
+        font-size: 1.02rem;
+        font-weight: 700;
+        padding: 9px 18px;
+        border-radius: 10px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .kofi-pill-btn:hover {
+        background-color: #FFD166;
+        color: #0B0E14 !important;
+    }
+    .about-divider {
+        border: none;
+        border-top: 1px solid #26334D;
+        margin: 18px 0 16px 0;
+    }
+    .about-details-card {
+        background-color: rgba(19, 27, 43, 0.72);
+        border: 1px solid #1E293B;
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 0.83rem;
+        color: #94A3B8;
+        line-height: 1.5;
+    }
+    .about-details-card b {
+        color: #CBD5E1;
+    }
+
+    /* Tarjetas de KPIs compactas en PC */
+    div[data-testid="stMetric"] {
         background-color: #131B2B;
         border: 1px solid #26334D;
+        padding: 10px 14px;
         border-radius: 8px;
-        padding: 8px 10px;
     }
-    .sidebar-kpi-label {
-        font-size: 0.72rem;
+    div[data-testid="stMetricLabel"] p {
         color: #94A3B8 !important;
-        line-height: 1.2;
-        margin-bottom: 4px;
+        font-size: 0.85rem !important;
     }
-    .sidebar-kpi-val {
-        font-size: 1.15rem;
-        font-weight: 700;
+    div[data-testid="stMetricValue"] div {
         color: #F8FAFC !important;
-        line-height: 1.15;
+        font-size: 1.65rem !important;
     }
 
-    /* Grilla ultracompacta 2x2 de KPIs para celular debajo de los filtros */
+    /* Grilla ultracompacta 2x2 de KPIs para celular */
     .mobile-kpi-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 6px;
+        margin-top: 4px;
         margin-bottom: 10px;
     }
     .mobile-kpi-item {
@@ -308,51 +461,9 @@ st.markdown(
         white-space: nowrap;
     }
 
-    /* Tarjeta de la pestaña Acerca de */
-    .about-card {
-        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
-        border: 1px solid #26334D;
-        border-left: 4px solid #38BDF8;
-        border-radius: 12px;
-        padding: 24px 28px;
-        margin-top: 12px;
-        max-width: 640px;
-        line-height: 1.65;
-    }
-    .about-heading {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: #FFFFFF;
-        margin-bottom: 2px;
-    }
-    .about-sub {
-        font-size: 1.02rem;
-        font-weight: 600;
-        color: #38BDF8;
-        margin-bottom: 10px;
-    }
-    .about-line {
-        font-size: 0.98rem;
-        color: #E2E8F0;
-        margin-bottom: 4px;
-    }
-    .about-card a {
-        color: #38BDF8;
-        text-decoration: none;
-        font-weight: 600;
-    }
-    .about-card a:hover {
-        text-decoration: underline;
-    }
-    .about-divider {
-        border: 0;
-        border-top: 1px solid #26334D;
-        margin: 18px 0;
-    }
-
     /* Pie de página alineado abajo a la derecha */
     .footer-box {
-        margin-top: 38px;
+        margin-top: 24px;
         padding-top: 12px;
         border-top: 1px solid #1E293B;
         text-align: right;
@@ -376,22 +487,22 @@ st.markdown(
             padding-top: 3.6rem !important;
             padding-bottom: 11rem !important;
         }
-        div[data-testid="stVerticalBlock"] > div:has(div[data-testid="stPills"]) {
+        /* Barra de pestañas en una sola línea en celular */
+        .st-key-nav_principal {
             top: 3.1rem !important;
             padding: 6px 2px 5px 2px !important;
         }
-        div[data-testid="stPills"] > div {
+        .st-key-nav_principal div[data-testid="stPills"] > div {
             gap: 3px !important;
+            justify-content: space-between !important;
         }
-        button[kind="pillsActive"], button[kind="pills"] {
-            font-size: 0.62rem !important;
-            padding: 4px 5px !important;
-        }
-        .summary-main-title {
-            font-size: 1.3rem;
-        }
-        .summary-subtitle {
-            font-size: 1.0rem;
+        .st-key-nav_principal button,
+        .st-key-nav_principal button p,
+        .st-key-nav_principal button span {
+            font-size: 0.68rem !important;
+            padding: 3px 6px !important;
+            min-height: 24px !important;
+            height: 24px !important;
         }
         h2, h3 {
             font-size: 1.08rem !important;
@@ -399,21 +510,43 @@ st.markdown(
             margin-top: 0.25rem !important;
             margin-bottom: 0.3rem !important;
         }
-        /* Compacta el panel desplegable de filtros en celular */
-        div[data-testid="stExpander"] summary {
-            padding-top: 6px !important;
-            padding-bottom: 6px !important;
+        /* En celular: título/subtítulo e imagen a la misma altura arriba, y texto en una sola columna debajo */
+        .summary-card {
+            grid-template-columns: 1fr auto;
+            grid-template-areas:
+                "title photo"
+                "text text";
+            column-gap: 12px;
+            row-gap: 10px;
+            padding: 12px 14px;
+            align-items: center;
+        }
+        .summary-title {
+            font-size: 1.12rem;
+            line-height: 1.22;
+        }
+        .summary-subtitle {
+            font-size: 0.88rem;
+        }
+        .summary-lead,
+        .summary-list-title,
+        .summary-bullets,
+        .summary-sim-note {
             font-size: 0.86rem !important;
+            line-height: 1.45 !important;
         }
-        div[data-testid="stExpanderDetails"] {
-            padding: 6px 10px 8px 10px !important;
+        .summary-right {
+            padding: 6px 8px;
         }
-        div[data-testid="stExpanderDetails"] label p {
-            font-size: 0.76rem !important;
-            margin-bottom: 2px !important;
+        .summary-right img {
+            width: 68px;
+            height: 68px;
         }
-        div[data-testid="stExpanderDetails"] [data-testid="stVerticalBlock"] {
-            gap: 0.35rem !important;
+        .summary-caption {
+            font-size: 0.65rem;
+        }
+        .summary-subcaption {
+            font-size: 0.63rem;
         }
         /* Compacta controles (selectboxes y sliders) en celular */
         div[data-testid="stSelectbox"] label p,
@@ -425,11 +558,10 @@ st.markdown(
             min-height: 32px !important;
             font-size: 0.82rem !important;
         }
-        /* Limita el alto del menú desplegable para que abra hacia abajo sin tapar los gráficos superiores */
         div[data-baseweb="popover"] ul {
             max-height: 155px !important;
         }
-        /* Evita que las columnas horizontales internas del simulador se apilen en celular */
+        /* Mantiene en paralelo las columnas internas del simulador en celular */
         div[data-testid="stHorizontalBlock"] {
             flex-wrap: nowrap !important;
             gap: 0.45rem !important;
@@ -449,6 +581,11 @@ st.markdown(
         .home-card-desc {
             min-height: auto;
         }
+        .contact-pill-btn,
+        .kofi-pill-btn {
+            font-size: 0.9rem;
+            padding: 8px 14px;
+        }
     }
     </style>
     """,
@@ -456,29 +593,45 @@ st.markdown(
 )
 
 
-# Convierte una imagen local (de 'caras/' o 'screenshots/') a base64 para incrustarla en HTML
 @st.cache_data
+def _codificar_archivo_base64(ruta_str, mtime):
+    ruta = Path(ruta_str)
+    datos = ruta.read_bytes()
+    ext = ruta.suffix.lower()
+    mime = "image/png" if ext == ".png" else ("image/webp" if ext == ".webp" else "image/jpeg")
+    b64 = base64.b64encode(datos).decode("utf-8")
+    return f"data:{mime};base64,{b64}"
+
+
+# Busca la imagen en rutas relativas (BASE_DIR y cwd) sin importar mayúsculas o doble extensión
 def cargar_imagen_base64(carpeta, nombre_base):
-    for ext in [".png", ".jpg", ".jpeg"]:
-        ruta = Path(carpeta) / f"{nombre_base}{ext}"
-        if ruta.exists():
-            datos = ruta.read_bytes()
-            mime = "image/png" if ext == ".png" else "image/jpeg"
-            b64 = base64.b64encode(datos).decode("utf-8")
-            return f"data:{mime};base64,{b64}"
+    extensiones_validas = {".png", ".jpg", ".jpeg", ".webp"}
+    candidatos_dir = [BASE_DIR / carpeta, Path.cwd() / carpeta]
+    nombre_obj = nombre_base.lower()
+
+    for dir_path in candidatos_dir:
+        if not dir_path.exists():
+            continue
+        for archivo in dir_path.iterdir():
+            if not archivo.is_file():
+                continue
+            ext = archivo.suffix.lower()
+            stem = archivo.stem.lower()
+            if ext in extensiones_validas and (stem == nombre_obj or stem.startswith(f"{nombre_obj}.")):
+                return _codificar_archivo_base64(str(archivo), archivo.stat().st_mtime)
     return None
 
 
-# Carga el dataset procesado con caché y normaliza etiquetas de fecha, fase, torneo y contexto
+# Carga el dataset procesado con caché y normaliza etiquetas de fecha, fase, contexto y torneo
 @st.cache_data
 def cargar_datos():
-    df = pd.read_csv("data/processed/sebas_tournament_clean.csv")
+    df = pd.read_csv(BASE_DIR / "data/processed/sebas_tournament_clean.csv")
     df["fecha_dt"] = pd.to_datetime(df["started_at"])
     bins = [0, 25, 40, 60, 999]
     labels = ["1. Early (<25m)", "2. Mid / Castillos (25-40m)", "3. Late / Imperial (40-60m)", "4. Post-Imp (>60m)"]
     df["fase_partida"] = pd.cut(df["min_juego"], bins=bins, labels=labels)
     df["contexto_serie"] = df["contexto_serie"].replace(MAPA_CONTEXTO_SERIE)
-    df["torneo"] = df["torneo"].replace({"Otro torneo": "Otros"})
+    df["torneo"] = df["torneo"].replace({"Otro Torneo": "Otros", "Otro torneo": "Otros"})
     return df
 
 
@@ -503,109 +656,96 @@ def entrenar_simulador(df):
 df = cargar_datos()
 modelo_rf, columnas_modelo, lista_civs_sebas, lista_civs_rival = entrenar_simulador(df)
 
-# Inicializa el estado de los filtros colocando "Otros" al final de los torneos
-arquetipos_disponibles = sorted(df["arquetipo_mapa"].unique())
+# Inicializa los filtros para que comiencen TODOS seleccionados y mantengan su estado entre pestañas
+arquetipos_disponibles = list(sorted(df["arquetipo_mapa"].unique()))
 torneos_ordenados = sorted([t for t in df["torneo"].unique() if t != "Otros"])
-if "Otros" in df["torneo"].values:
+if "Otros" in df["torneo"].unique():
     torneos_ordenados.append("Otros")
 torneos_disponibles = torneos_ordenados
 
 if "filtro_arq" not in st.session_state:
-    st.session_state["filtro_arq"] = arquetipos_disponibles
-if "filtro_torneo" not in st.session_state or not set(st.session_state["filtro_torneo"]).issubset(set(torneos_disponibles)):
-    st.session_state["filtro_torneo"] = torneos_disponibles
+    st.session_state["filtro_arq"] = list(arquetipos_disponibles)
+if "filtro_torneo" not in st.session_state:
+    st.session_state["filtro_torneo"] = list(torneos_disponibles)
 if "filtro_min_civ" not in st.session_state:
     st.session_state["filtro_min_civ"] = 5
 
-# Barra de navegación superior vinculada directamente al estado
-st.pills(
-    "Navegación principal",
-    options=SECCIONES,
-    key="vista_activa",
-    selection_mode="single",
-    label_visibility="collapsed",
-)
+# Barra de navegación superior vinculada directamente al estado en una sola línea
+with st.container(key="nav_principal"):
+    st.pills(
+        "Navegación principal",
+        options=SECCIONES,
+        key="vista_activa",
+        selection_mode="single",
+        label_visibility="collapsed",
+    )
 
 # Si el usuario vuelve a hacer clic sobre la pestaña ya activa y se desmarca, la mantiene activa
 if not st.session_state["vista_activa"]:
     st.session_state["vista_activa"] = "Inicio"
 vista_actual = st.session_state["vista_activa"]
 
-
-# Renderiza los controles de filtro dentro del contenedor indicado (sidebar en PC o expander en móvil)
-def dibujar_controles_filtro(contenedor, compacto=False):
-    if not compacto:
-        contenedor.caption("Activá o desactivá categorías con un clic:")
-    contenedor.pills(
-        "Arquetipo de Mapa:",
-        options=arquetipos_disponibles,
-        key="filtro_arq",
-        selection_mode="multi",
-    )
-    contenedor.pills(
-        "Torneo / Circuito:",
-        options=torneos_disponibles,
-        key="filtro_torneo",
-        selection_mode="multi",
-    )
-    if not compacto:
-        contenedor.divider()
-    contenedor.slider(
-        "Mín. partidas por civ:" if compacto else "Mínimo de partidas por civilización:",
-        min_value=1,
-        max_value=15,
-        key="filtro_min_civ",
-    )
-
-
-# Gestión de filtros según dispositivo y pestaña activa (solo en Draft & Matchups y Fases & Series)
-vistas_con_filtros = ["Draft & Matchups", "Fases & Series"]
-
-if es_celular:
-    # Oculta completamente la barra lateral y su botón desplegable en celulares
-    st.markdown(
-        """
-        <style>
-        section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
-            display: none !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
-    if vista_actual in vistas_con_filtros:
-        with st.expander("Filtros de Scouting", expanded=True):
-            dibujar_controles_filtro(st, compacto=True)
-else:
-    # En PC muestra la barra lateral únicamente en las pestañas exploratorias
-    if vista_actual in vistas_con_filtros:
-        st.sidebar.markdown("### Filtros de Scouting")
-        dibujar_controles_filtro(st.sidebar, compacto=False)
-    else:
-        st.markdown(
-            """
-            <style>
-            section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
-                display: none !important;
-            }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-
-# Aplica los filtros activos al DataFrame y calcula KPIs de selección
+# Aplica los filtros activos al DataFrame
 arquetipos_sel = st.session_state["filtro_arq"]
 torneos_sel = st.session_state["filtro_torneo"]
 min_partidas_civ = st.session_state["filtro_min_civ"]
 df_filtrado = df[(df["arquetipo_mapa"].isin(arquetipos_sel)) & (df["torneo"].isin(torneos_sel))]
 
-total_p = len(df_filtrado)
-wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if total_p > 0 else 0.0
-duracion_med = df_filtrado["min_juego"].median() if total_p > 0 else 0.0
-rivales_unicos = df_filtrado["rival"].nunique()
 
-# Renderiza los 4 KPIs debajo de las variables elegidas (en Sidebar en PC y debajo del Expander en Móvil)
-if vista_actual in vistas_con_filtros:
+# Renderiza el bloque compacto de filtros debajo de los gráficos en las pestañas 2 y 3
+def render_panel_filtros():
+    with st.container(key="panel_filtros"):
+        if es_celular:
+            st.pills(
+                "Arquetipo de Mapa:",
+                options=arquetipos_disponibles,
+                key="filtro_arq",
+                selection_mode="multi",
+            )
+            st.pills(
+                "Torneo / Circuito:",
+                options=torneos_disponibles,
+                key="filtro_torneo",
+                selection_mode="multi",
+            )
+            st.slider(
+                "Mínimo de partidas por civilización:",
+                min_value=1,
+                max_value=15,
+                key="filtro_min_civ",
+            )
+        else:
+            # En PC: fila 1 (Arquetipo + Slider) y fila 2 (Torneos a ancho completo para que no se corte ninguno)
+            c_top1, c_top2 = st.columns([1.35, 1], gap="large")
+            with c_top1:
+                st.pills(
+                    "Arquetipo de Mapa:",
+                    options=arquetipos_disponibles,
+                    key="filtro_arq",
+                    selection_mode="multi",
+                )
+            with c_top2:
+                st.slider(
+                    "Mínimo de partidas por civilización:",
+                    min_value=1,
+                    max_value=15,
+                    key="filtro_min_civ",
+                )
+            st.pills(
+                "Torneo / Circuito:",
+                options=torneos_disponibles,
+                key="filtro_torneo",
+                selection_mode="multi",
+            )
+
+
+# Renderiza los 4 KPIs (grilla ultracompacta 2x2 en celular, tarjetas estándar en PC)
+def render_kpis():
+    total_p = len(df_filtrado)
+    wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if total_p > 0 else 0.0
+    duracion_med = df_filtrado["min_juego"].median() if total_p > 0 else 0.0
+    rivales_unicos = df_filtrado["rival"].nunique()
+
     if es_celular:
         st.markdown(
             f"""
@@ -631,30 +771,13 @@ if vista_actual in vistas_con_filtros:
             unsafe_allow_html=True,
         )
     else:
-        st.sidebar.divider()
-        st.sidebar.markdown(
-            f"""
-            <div class="sidebar-kpi-grid">
-                <div class="sidebar-kpi-item">
-                    <div class="sidebar-kpi-label">Partidas Seleccionadas</div>
-                    <div class="sidebar-kpi-val">{total_p}</div>
-                </div>
-                <div class="sidebar-kpi-item">
-                    <div class="sidebar-kpi-label">Win Rate en Selección</div>
-                    <div class="sidebar-kpi-val">{wr_actual:.1f}%</div>
-                </div>
-                <div class="sidebar-kpi-item">
-                    <div class="sidebar-kpi-label">Duración Mediana</div>
-                    <div class="sidebar-kpi-val">{duracion_med:.1f} min</div>
-                </div>
-                <div class="sidebar-kpi-item">
-                    <div class="sidebar-kpi-label">Rivales Pro</div>
-                    <div class="sidebar-kpi-val">{rivales_unicos}</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Partidas Seleccionadas", f"{total_p}")
+        c2.metric("Win Rate en Selección", f"{wr_actual:.1f}%")
+        c3.metric("Duración Mediana (In-Game)", f"{duracion_med:.1f} min")
+        c4.metric("Rivales Pro Enfrentados", f"{rivales_unicos}")
+    return wr_actual
+
 
 # Paleta de colores diferenciados para las 4 curvas de arquetipos
 PALETA_ARQUETIPOS = {
@@ -664,9 +787,9 @@ PALETA_ARQUETIPOS = {
     "Caótico": "#A78BFA",   # Violeta claro
 }
 
-# Configuración de interacción para Plotly (bloquea zoom/pan táctil en celular para permitir scroll fluido)
+# Configuración global de Plotly: oculta barra de íconos en PC y móvil y evita bloqueo de scroll táctil
 plotly_config = {
-    "displayModeBar": not es_celular,
+    "displayModeBar": False,
     "scrollZoom": False,
     "doubleClick": False if es_celular else "reset",
 }
@@ -676,57 +799,64 @@ plotly_config = {
 # ==============================================================================
 if vista_actual == "Inicio":
     with st.container(key="vista_inicio"):
+        foto_perfil_uri = cargar_imagen_base64("caras", "sebas_perfil0")
+        img_perfil_tag = f'<img src="{foto_perfil_uri}" alt="Sebas">' if foto_perfil_uri else ""
+
         st.markdown(
             f"""
             <div class="summary-card">
-                <div class="summary-main-title">Age of Empires II - Competitive Analytics</div>
-                <div class="summary-subtitle">Player: Sebas #10 del Mundo</div>
-                <p class="summary-text">
-                    Scouting táctico sobre <b style="color:#FFFFFF;">{len(df)} partidas competitivas 1v1</b>.
-                </p>
-                <p class="summary-text" style="margin-bottom:4px;">
-                    Análisis de variables clave como:
-                </p>
-                <ul class="summary-list">
-                    <li>Civilización propia y del rival</li>
-                    <li>Arquetipo de mapa (Abierto, Agua, Cerrado y Caótico)</li>
-                    <li>Duración in-game</li>
-                    <li>Impacto tras ganar o perder el game anterior</li>
-                </ul>
-                <p class="summary-sim-note">
-                    <em>Simulador predictivo basado en Machine Learning (Random Forest).</em>
-                </p>
+                <div class="summary-header-left">
+                    <div class="summary-title">Age of Empires II - Competitive Analytics</div>
+                    <div class="summary-subtitle">Player: Sebas #10 del Mundo</div>
+                </div>
+                <div class="summary-right">
+                    {img_perfil_tag}
+                    <div class="summary-caption">Player: Sebastian</div>
+                    <div class="summary-subcaption">ID: 2783660</div>
+                    <div class="summary-subcaption">País: Uruguay</div>
+                </div>
+                <div class="summary-text">
+                    <p class="summary-lead">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
+                    <p class="summary-list-title">Análisis de variables clave como:</p>
+                    <ul class="summary-bullets">
+                        <li>Civilización propia y del rival</li>
+                        <li>Arquetipo de mapa (Abierto, Agua, Cerrado y Caótico)</li>
+                        <li>Duración in-game</li>
+                        <li>Impacto tras ganar o perder el game anterior</li>
+                    </ul>
+                    <p class="summary-sim-note"><em>Simulador predictivo basado en Machine Learning (Random Forest).</em></p>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        st.markdown("### Explorá las Herramientas del Proyecto")
-
         tarjetas_inicio = [
             {
                 "img": "pest1",
-                "titulo": "Draft & Matchups",
-                "desc": "Matriz interactiva de rendimiento por civilización propia (volumen vs. win rate) y efectividad frente a cada civilización rival según el tipo de mapa y torneo.",
-                "destino": "Draft & Matchups",
+                "titulo": "Civilización propia y rival",
+                "desc": "¿Cómo afecta la civilización elegida? ¿Cuáles conviene elegir? ¿Cuáles traen más derrotas que victorias?",
+                "destino": "Civilizaciones",
             },
             {
                 "img": "pest2",
-                "titulo": "Fases & Series",
-                "desc": "Curvas de supervivencia por etapa de la partida (Early, Castillos, Imperial, Post-Imp) y medición del efecto momentum vs. caída tras derrota en series.",
-                "destino": "Fases & Series",
+                "titulo": "Etapa de la partida y efecto bola de nieve",
+                "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
+                "destino": "Etapa",
             },
             {
                 "img": "pest3",
-                "titulo": "Simulador Predictivo (ML)",
-                "desc": "Configurá civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para estimar en vivo la probabilidad de victoria con Random Forest.",
-                "destino": "Simulador Predictivo (ML)",
+                "titulo": "Simulador de victoria",
+                "desc": "Armá tu combo: elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
+                "destino": "Simulador",
             },
         ]
 
-        cols_cards = st.columns(3)
-        for col, card in zip(cols_cards, tarjetas_inicio):
-            with col:
+        # En celular se apilan una debajo de la otra; en PC se muestran en 3 columnas
+        contenedores_cards = [st.container() for _ in tarjetas_inicio] if es_celular else st.columns(3)
+
+        for cont, card in zip(contenedores_cards, tarjetas_inicio):
+            with cont:
                 img_uri = cargar_imagen_base64("screenshots", card["img"])
                 destino_url = f"?vista={quote(card['destino'])}"
                 img_tag = (
@@ -737,7 +867,7 @@ if vista_actual == "Inicio":
                 st.markdown(
                     f"""
                     <div class="home-card">
-                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['titulo']}">
+                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['destino']}">
                             <div class="square-img-box">{img_tag}</div>
                             <div class="home-card-title">{card["titulo"]}</div>
                         </a>
@@ -748,12 +878,14 @@ if vista_actual == "Inicio":
                 )
 
 # ==============================================================================
-# VISTA 1: MATRIZ DE CIVILIZACIONES Y COUNTERS RIVALES
+# VISTA 1: CIVILIZACIONES
 # ==============================================================================
-elif vista_actual == "Draft & Matchups":
+elif vista_actual == "Civilizaciones":
     with st.container(key="vista_draft"):
+        wr_actual = (df_filtrado["gano_sebas"].mean() * 100) if len(df_filtrado) > 0 else 0.0
+
         if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de abajo.")
         else:
             st.subheader("Rendimiento de Civilizaciones según Contexto Seleccionado")
 
@@ -866,7 +998,7 @@ elif vista_actual == "Draft & Matchups":
             else:
                 st.warning("No hay civilizaciones que cumplan el mínimo de partidas con los filtros actuales.")
 
-            # Gráfico de barras horizontales contra civilizaciones rivales (barras delgadas en PC y móvil)
+            # Gráfico de barras horizontales contra civilizaciones rivales
             st.subheader("Win Rate contra Civilizaciones Rivales")
             rival_stats = (
                 df_filtrado.groupby("civ_rival")
@@ -918,105 +1050,114 @@ elif vista_actual == "Draft & Matchups":
                 )
                 st.plotly_chart(fig_rival, use_container_width=True, key="chart_rival_bar", config=plotly_config)
 
+        # Filtros compactos debajo de los gráficos y KPIs debajo de los filtros
+        render_panel_filtros()
+        render_kpis()
+
 # ==============================================================================
-# VISTA 2: EVOLUCIÓN POR DURACIÓN Y CONTEXTO DE SERIE
+# VISTA 2: ETAPA
 # ==============================================================================
-elif vista_actual == "Fases & Series":
+elif vista_actual == "Etapa":
     with st.container(key="vista_fases"):
-        if df_filtrado.empty:
-            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros.")
-        else:
-            def render_grafico_winrate_fase():
-                st.subheader("Win Rate por Fase de Partida")
-                fase_stats = (
-                    df_filtrado.groupby(["arquetipo_mapa", "fase_partida"], observed=False)
-                    .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
-                    .reset_index()
-                ).dropna(subset=["winrate"])
+        def dibujar_grafico_fases():
+            st.subheader("Win Rate por Fase de Partida")
+            fase_stats = (
+                df_filtrado.groupby(["arquetipo_mapa", "fase_partida"], observed=False)
+                .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                .reset_index()
+            ).dropna(subset=["winrate"])
 
-                if not fase_stats.empty:
-                    fig_line = px.line(
-                        fase_stats,
-                        x="fase_partida",
-                        y="winrate",
-                        color="arquetipo_mapa",
-                        color_discrete_map=PALETA_ARQUETIPOS,
-                        markers=True,
-                        hover_data={"partidas": True, "winrate": ":.1f"},
-                        labels={"fase_partida": "Etapa In-Game", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
-                    )
-                    fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
-                    layout_line = dict(
-                        template="plotly_dark",
-                        paper_bgcolor="rgba(19, 27, 43, 0.9)",
-                        plot_bgcolor="rgba(11, 14, 20, 0.95)",
-                        font=dict(color="#F1F5F9"),
-                        dragmode=False if es_celular else "zoom",
-                        yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        height=350 if es_celular else 430,
-                    )
-                    if es_celular:
-                        layout_line["legend"] = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title="")
-                        layout_line["margin"] = dict(t=42, b=32, l=36, r=10)
-                    fig_line.update_layout(**layout_line)
-                    st.plotly_chart(fig_line, use_container_width=True, key="chart_fases_line", config=plotly_config)
-
-            def render_grafico_impacto_anterior():
-                st.subheader("Impacto partida anterior")
-                serie_stats = (
-                    df_filtrado.groupby("contexto_serie")
-                    .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
-                    .reset_index()
+            if not fase_stats.empty:
+                fig_line = px.line(
+                    fase_stats,
+                    x="fase_partida",
+                    y="winrate",
+                    color="arquetipo_mapa",
+                    color_discrete_map=PALETA_ARQUETIPOS,
+                    markers=True,
+                    hover_data={"partidas": True, "winrate": ":.1f"},
+                    labels={"fase_partida": "", "winrate": "Win Rate (%)", "arquetipo_mapa": "Arquetipo"},
                 )
-                if not serie_stats.empty:
-                    fig_serie = px.bar(
-                        serie_stats,
-                        x="contexto_serie",
-                        y="winrate",
-                        color="contexto_serie",
-                        color_discrete_map={
-                            "Primer partido": "#38BDF8",
-                            "Ganó anterior": "#00D26A",
-                            "Perdió anterior": "#FF6B6B",
-                        },
-                        text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
-                        labels={"contexto_serie": "Situación Previa en la Serie", "winrate": "Win Rate (%)"},
-                    )
-                    fig_serie.update_traces(
-                        textposition="outside",
-                        textfont=dict(color="#F8FAFC", size=10.5 if es_celular else 12),
-                        cliponaxis=False,
-                    )
-                    fig_serie.update_layout(
-                        template="plotly_dark",
-                        paper_bgcolor="rgba(19, 27, 43, 0.9)",
-                        plot_bgcolor="rgba(11, 14, 20, 0.95)",
-                        font=dict(color="#F1F5F9"),
-                        dragmode=False if es_celular else "zoom",
-                        yaxis=dict(range=[0, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        xaxis=dict(tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
-                        height=350 if es_celular else 430,
-                        margin=dict(t=22, b=32, l=36 if es_celular else 50, r=10 if es_celular else 20),
-                        showlegend=False,
-                    )
-                    st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
+                fig_line.update_traces(line=dict(width=3), marker=dict(size=8))
+                layout_line = dict(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                    font=dict(color="#F1F5F9"),
+                    dragmode=False if es_celular else "zoom",
+                    yaxis=dict(range=[-4, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                    xaxis=dict(title="", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                    height=350 if es_celular else 430,
+                )
+                if es_celular:
+                    layout_line["legend"] = dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0, title="")
+                    layout_line["margin"] = dict(t=42, b=32, l=36, r=10)
+                fig_line.update_layout(**layout_line)
+                st.plotly_chart(fig_line, use_container_width=True, key="chart_fases_line", config=plotly_config)
 
-            # En móvil se apilan uno debajo del otro (Win Rate arriba); en PC van lado a lado
+        def dibujar_grafico_series():
+            st.subheader("Impacto partida anterior")
+            serie_stats = (
+                df_filtrado.groupby("contexto_serie")
+                .agg(partidas=("match_id", "count"), winrate=("gano_sebas", lambda x: x.mean() * 100))
+                .reset_index()
+            )
+            if not serie_stats.empty:
+                fig_serie = px.bar(
+                    serie_stats,
+                    x="contexto_serie",
+                    y="winrate",
+                    color="contexto_serie",
+                    color_discrete_map={
+                        "Primer partido": "#38BDF8",
+                        "Ganó anterior": "#00D26A",
+                        "Perdió anterior": "#FF6B6B",
+                    },
+                    text=serie_stats.apply(lambda r: f"<b>{r['winrate']:.1f}% (n={int(r['partidas'])})</b>", axis=1),
+                    labels={"contexto_serie": "", "winrate": "Win Rate (%)"},
+                )
+                fig_serie.update_traces(
+                    textposition="outside",
+                    textfont=dict(color="#F8FAFC", size=10.5 if es_celular else 12),
+                    cliponaxis=False,
+                )
+                fig_serie.update_layout(
+                    template="plotly_dark",
+                    paper_bgcolor="rgba(19, 27, 43, 0.9)",
+                    plot_bgcolor="rgba(11, 14, 20, 0.95)",
+                    font=dict(color="#F1F5F9"),
+                    dragmode=False if es_celular else "zoom",
+                    yaxis=dict(range=[0, 108], gridcolor="#1E293B", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                    xaxis=dict(title="", tickfont=dict(color="#CBD5E1"), fixedrange=es_celular),
+                    height=350 if es_celular else 430,
+                    margin=dict(t=22, b=32, l=36 if es_celular else 50, r=10 if es_celular else 20),
+                    showlegend=False,
+                )
+                st.plotly_chart(fig_serie, use_container_width=True, key="chart_series_bar", config=plotly_config)
+
+        if df_filtrado.empty:
+            st.info("No hay partidas seleccionadas. Activá al menos un Arquetipo de Mapa y un Torneo en los filtros de abajo.")
+        else:
             if es_celular:
-                render_grafico_winrate_fase()
-                render_grafico_impacto_anterior()
+                # En mobile: apilados uno debajo del otro (arriba Win Rate, abajo Impacto partida anterior)
+                dibujar_grafico_fases()
+                dibujar_grafico_series()
             else:
+                # En desktop: lado a lado
                 c_izq, c_der = st.columns(2)
                 with c_izq:
-                    render_grafico_winrate_fase()
+                    dibujar_grafico_fases()
                 with c_der:
-                    render_grafico_impacto_anterior()
+                    dibujar_grafico_series()
+
+        # Filtros compactos debajo de los gráficos y KPIs debajo de los filtros
+        render_panel_filtros()
+        render_kpis()
 
 # ==============================================================================
-# VISTA 3: SIMULADOR PREDICTIVO (PC: CONTROLES IZQ / VISUALES DER | MÓVIL: VISUALES ARRIBA)
+# VISTA 3: SIMULADOR
 # ==============================================================================
-elif vista_actual == "Simulador Predictivo (ML)":
+elif vista_actual == "Simulador":
     with st.container(key="vista_simulador"):
         st.subheader("Simulador de Probabilidad de Victoria")
 
@@ -1224,29 +1365,58 @@ elif vista_actual == "Simulador Predictivo (ML)":
                 )
 
 # ==============================================================================
-# VISTA 4: ACERCA DE (CONTACTO Y KO-FI)
+# VISTA 4: ACERCA DE (INFORMACIÓN DEL PROYECTO, CONTACTO, KO-FI Y DETALLES TÉCNICOS)
 # ==============================================================================
 elif vista_actual == "Acerca de":
-    with st.container(key="vista_acerca"):
+    with st.container(key="vista_acerca_de"):
         st.markdown(
             """
-            <div class="about-card">
-                <div class="about-heading">¿Tenés comentarios, ideas, pedidos?</div>
-                <div class="about-sub">¡Escribime!</div>
-                <div class="about-line">
-                    <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a>
+            <div class="about-main-card">
+                <div class="about-welcome">¡Bienvenido/a!</div>
+                <p class="about-body">
+                    Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
+                    identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                    y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
+                </p>
+
+                <div class="about-cta">
+                    ¿Tenés comentarios, ideas, pedidos?<br>
+                    ¡Escribime!
                 </div>
-                <div class="about-line">
-                    <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a>, 
-                    <a href="https://github.com/00felipeporta" target="_blank">GitHub</a>
+                <div class="contact-row-single">
+                    <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
                 </div>
+                <div class="contact-row-double">
+                    <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
+                    <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
+                </div>
+
                 <hr class="about-divider">
-                <div class="about-heading">¿Te gustó?</div>
-                <div class="about-sub" style="margin-bottom:4px;">¡Comprame un cafecito!</div>
-                <div class="about-line" style="color:#CBD5E1; margin-bottom:8px;">Buy me a coffee!</div>
-                <div class="about-line">
-                    <a href="https://ko-fi.com/datafp" target="_blank">https://ko-fi.com/datafp</a>
+
+                <div class="about-cta">
+                    ¿Te gustó?<br>
+                    ¡Comprame un cafecito!
                 </div>
+                <div class="contact-row-single" style="margin-bottom: 0;">
+                    <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ Buy me a coffee! · ko-fi.com/datafp</a>
+                </div>
+            </div>
+
+            <div class="about-details-card">
+                <p style="margin-bottom:8px;">
+                    <b>Detalles del proyecto:</b><br>
+                    Scouting táctico sobre <b>490 partidas competitivas 1v1</b> del jugador <b>Sebastian (Sebas)</b> —torneos oficiales 
+                    y scrims frente a jugadores registrados en Liquipedia— disputadas entre el <b>22/10/2025</b> y el <b>18/11/2026</b>.
+                </p>
+                <p style="margin-bottom:8px;">
+                    Se analizan variables clave como la civilización propia y del rival, el arquetipo de mapa (Abierto, Agua, Cerrado y Caótico), 
+                    la duración in-game e impacto tras ganar o perder el game anterior, y un simulador predictivo basado en Machine Learning (Random Forest).
+                </p>
+                <p style="margin-bottom:0;">
+                    <b>Arquitectura Técnica:</b><br>
+                    Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
+                    <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva con <b>Plotly</b> y <b>Streamlit</b>.
+                </p>
             </div>
             """,
             unsafe_allow_html=True,
