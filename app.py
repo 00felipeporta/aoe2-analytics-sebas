@@ -242,9 +242,8 @@ st.markdown(
             margin-bottom: 2px;
         }
         .summary-sim-note {
-            font-size: 0.92rem !important;
-            color: #94A3B8 !important;
-            font-style: italic;
+            font-size: 0.93rem !important;
+            color: #CBD5E1 !important;
             margin: 0 !important;
         }
         .summary-right {
@@ -873,10 +872,9 @@ if vista_actual == "Inicio":
                     </div>
                     <div class="summary-text">
                         <p class="summary-mission">
-                            Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
-                            identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
-                            y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 5 del Mundo. 
-                            Uruguayo y orgullo latinoamericano.
+                            Este proyecto busca generar gráficos y visualizaciones interactivas que permitan identificar 
+                            patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                            y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>.
                         </p>
                         <p class="summary-lead">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
                         <p class="summary-list-title">Análisis de variables clave como:</p>
@@ -886,7 +884,7 @@ if vista_actual == "Inicio":
                             <li>Duración in-game</li>
                             <li>Impacto tras ganar o perder el game anterior</li>
                         </ul>
-                        <p class="summary-sim-note"><em>Simulador predictivo basado en Machine Learning (Random Forest).</em></p>
+                        <p class="summary-sim-note">Simulador predictivo basado en Machine Learning (Random Forest).</p>
                     </div>
                 </div>
                 """
@@ -1313,7 +1311,7 @@ elif vista_actual == "Simulador":
                     range=[0, 102],
                     ticksuffix="%",
                     gridcolor="#1E293B",
-                    tickfont=dict(color="#F1F5F9", size=10 if es_celular else 11.5),
+                    tickfont=dict(color="#F8FAFC", size=10 if es_celular else 11.5),
                     fixedrange=es_celular,
                 ),
             )
@@ -1455,10 +1453,11 @@ elif vista_actual == "Acerca de":
                         <div>
                             <div class="about-card-title">Acerca del Proyecto</div>
                             <p class="about-body">
-                                Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
-                                identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
-                                y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 5 del Mundo. 
-                                Uruguayo y orgullo latinoamericano.
+                                La idea detrás de este proyecto nació con un objetivo claro: transformar el historial competitivo de 
+                                <b style="color:#FFFFFF;">Sebas</b> —uno de los Top 5 del mundo, uruguayo y orgullo latinoamericano— 
+                                en información accionable. A través de datos reales y visualizaciones interactivas, busca detectar 
+                                patrones de juego, puntos fuertes y aspectos a ajustar para potenciar tanto la preparación como el 
+                                rendimiento en series de torneo.
                             </p>
                             <div class="about-section-heading">Detalles del proyecto</div>
                             <p class="about-body">
