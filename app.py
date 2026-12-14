@@ -213,14 +213,20 @@ st.markdown(
         .summary-text {
             grid-area: text;
         }
+        .summary-mission {
+            font-size: 0.95rem !important;
+            color: #E2E8F0 !important;
+            line-height: 1.55 !important;
+            margin: 0 0 10px 0 !important;
+        }
         .summary-lead {
-            font-size: 0.96rem !important;
+            font-size: 0.95rem !important;
             color: #E2E8F0 !important;
             line-height: 1.5 !important;
-            margin: 0 0 8px 0 !important;
+            margin: 0 0 6px 0 !important;
         }
         .summary-list-title {
-            font-size: 0.94rem !important;
+            font-size: 0.93rem !important;
             color: #CBD5E1 !important;
             font-weight: 600 !important;
             margin: 0 0 4px 0 !important;
@@ -229,8 +235,8 @@ st.markdown(
             margin: 0 0 10px 0;
             padding-left: 20px;
             color: #CBD5E1;
-            font-size: 0.93rem;
-            line-height: 1.5;
+            font-size: 0.92rem;
+            line-height: 1.48;
         }
         .summary-bullets li {
             margin-bottom: 2px;
@@ -328,49 +334,73 @@ st.markdown(
             min-height: 58px;
         }
 
-        /* Bloque único de la 5ta pestaña: Acerca de */
-        .about-main-card {
-            background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
-            border: 1px solid #26334D;
-            border-left: 4px solid #38BDF8;
-            border-radius: 12px;
-            padding: 24px 28px;
+        /* Grilla de 2 columnas equilibradas en Web para la 5ta pestaña: Acerca de */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
             margin-top: 10px;
             margin-bottom: 18px;
+            align-items: stretch;
         }
-        .about-welcome {
-            font-size: 1.42rem;
+        .about-col-card {
+            background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+            border: 1px solid #26334D;
+            border-top: 4px solid #38BDF8;
+            border-radius: 12px;
+            padding: 24px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .about-card-title {
+            font-size: 1.38rem;
             font-weight: 800;
             color: #FFFFFF;
-            margin-bottom: 10px;
+            margin-bottom: 14px;
+            letter-spacing: -0.01em;
         }
         .about-section-heading {
-            font-size: 1.12rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: #38BDF8;
-            margin-top: 18px;
+            margin-top: 16px;
             margin-bottom: 6px;
         }
         .about-body {
-            font-size: 0.98rem;
+            font-size: 0.96rem;
             color: #E2E8F0;
             line-height: 1.6;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .about-profile-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 4px;
+        }
+        .about-profile-photo {
+            width: 96px;
+            height: 96px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #38BDF8;
+            flex-shrink: 0;
         }
         .about-me-name {
-            font-size: 1.02rem;
-            font-weight: 700;
+            font-size: 1.15rem;
+            font-weight: 800;
             color: #FFFFFF;
             margin-bottom: 4px;
         }
         .about-me-line {
-            font-size: 0.96rem;
+            font-size: 0.95rem;
             color: #CBD5E1;
-            line-height: 1.5;
-            margin: 0;
+            line-height: 1.48;
+            margin: 0 0 2px 0;
         }
         .about-cta {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 700;
             color: #FFFFFF;
             line-height: 1.4;
@@ -383,8 +413,8 @@ st.markdown(
         .contact-row-double {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 6px;
+            gap: 10px;
+            margin-bottom: 4px;
         }
         .contact-pill-btn {
             display: inline-block;
@@ -392,9 +422,9 @@ st.markdown(
             border: 1.5px solid #38BDF8;
             color: #F8FAFC !important;
             text-decoration: none !important;
-            font-size: 1.02rem;
+            font-size: 0.96rem;
             font-weight: 700;
-            padding: 9px 18px;
+            padding: 8px 16px;
             border-radius: 10px;
             transition: background-color 0.2s ease, transform 0.15s ease;
         }
@@ -408,9 +438,9 @@ st.markdown(
             border: 1.5px solid #FFD166;
             color: #FFD166 !important;
             text-decoration: none !important;
-            font-size: 1.02rem;
+            font-size: 0.95rem;
             font-weight: 700;
-            padding: 9px 18px;
+            padding: 8px 15px;
             border-radius: 10px;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
@@ -421,7 +451,7 @@ st.markdown(
         .about-divider {
             border: none;
             border-top: 1px solid #26334D;
-            margin: 18px 0 16px 0;
+            margin: 16px 0;
         }
 
         /* Tarjetas de KPIs compactas en PC */
@@ -537,6 +567,7 @@ st.markdown(
             .summary-subtitle {
                 font-size: 0.88rem;
             }
+            .summary-mission,
             .summary-lead,
             .summary-list-title,
             .summary-bullets,
@@ -590,13 +621,22 @@ st.markdown(
             .home-card-desc {
                 min-height: auto;
             }
-            .about-main-card {
-                padding: 16px 18px;
+            /* En celular, las 2 tarjetas de Acerca de se apilan verticalmente */
+            .about-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .about-col-card {
+                padding: 18px 18px;
+            }
+            .about-profile-photo {
+                width: 78px;
+                height: 78px;
             }
             .contact-pill-btn,
             .kofi-pill-btn {
-                font-size: 0.9rem;
-                padding: 8px 14px;
+                font-size: 0.88rem;
+                padding: 8px 13px;
             }
         }
         </style>
@@ -823,7 +863,7 @@ if vista_actual == "Inicio":
                 <div class="summary-card">
                     <div class="summary-header-left">
                         <div class="summary-title">Age of Empires II - Competitive Analytics</div>
-                        <div class="summary-subtitle">Player: Sebas #10 del Mundo</div>
+                        <div class="summary-subtitle">Player: Sebas #5 del Mundo</div>
                     </div>
                     <div class="summary-right">
                         {img_perfil_tag}
@@ -832,6 +872,12 @@ if vista_actual == "Inicio":
                         <div class="summary-subcaption">País: Uruguay</div>
                     </div>
                     <div class="summary-text">
+                        <p class="summary-mission">
+                            Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
+                            identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                            y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 5 del Mundo. 
+                            Uruguayo y orgullo latinoamericano.
+                        </p>
                         <p class="summary-lead">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
                         <p class="summary-list-title">Análisis de variables clave como:</p>
                         <ul class="summary-bullets">
@@ -1388,56 +1434,82 @@ elif vista_actual == "Simulador":
                 )
 
 # ==============================================================================
-# VISTA 4: ACERCA DE (TODO UNIFICADO EN UN ÚNICO BLOQUE)
+# VISTA 4: ACERCA DE (OPCIÓN 1: 2 COLUMNAS EQUILIBRADAS EN WEB, APILADAS EN MOBILE)
 # ==============================================================================
 elif vista_actual == "Acerca de":
     with st.container(key="vista_acerca_de"):
+        foto_feli_uri = cargar_imagen_base64("caras", "rio_camisa_recortada") or cargar_imagen_base64(
+            "caras", "feli_rio_camisa_recortada"
+        )
+        img_feli_tag = (
+            f'<img src="{foto_feli_uri}" alt="Felipe Porta" class="about-profile-photo">'
+            if foto_feli_uri
+            else ""
+        )
+
         st.markdown(
             textwrap.dedent(
-                """
-                <div class="about-main-card">
-                    <div class="about-welcome">Acerca de</div>
-                    <p class="about-body">
-                        Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
-                        identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
-                        y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
-                    </p>
-                    <div class="about-section-heading">Detalles del proyecto:</div>
-                    <p class="about-body">
-                        Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
-                        <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
-                        registrados en Liquipedia— disputadas entre el <b style="color:#FFFFFF;">22/10/2025</b> y el 
-                        <b style="color:#FFFFFF;">18/11/2026</b>.
-                    </p>
-                    <p class="about-body">
-                        Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b style="color:#FFFFFF;">Python</b>, 
-                        modelado relacional y cálculo estadístico en <b style="color:#FFFFFF;">PostgreSQL</b>, entrenamiento 
-                        predictivo con <b style="color:#FFFFFF;">Scikit-Learn</b> y visualización interactiva con 
-                        <b style="color:#FFFFFF;">Plotly</b> y <b style="color:#FFFFFF;">Streamlit</b>.
-                    </p>
-                    <div class="about-section-heading">Acerca de mí</div>
-                    <div class="about-me-name">Felipe Porta</div>
-                    <p class="about-me-line">Me encantan los datos, los juegos y la música.</p>
-                    <p class="about-me-line">Analista de datos, docente y estudiante.</p>
-                    <hr class="about-divider">
-                    <div class="about-cta">
-                        ¿Tenés comentarios, ideas, pedidos?<br>
-                        ¡Escribime!
+                f"""
+                <div class="about-grid">
+                    <div class="about-col-card">
+                        <div>
+                            <div class="about-card-title">Acerca del Proyecto</div>
+                            <p class="about-body">
+                                Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
+                                identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                                y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 5 del Mundo. 
+                                Uruguayo y orgullo latinoamericano.
+                            </p>
+                            <div class="about-section-heading">Detalles del proyecto</div>
+                            <p class="about-body">
+                                Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
+                                <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
+                                registrados en Liquipedia— disputadas entre el <b style="color:#FFFFFF;">22/10/2025</b> y el 
+                                <b style="color:#FFFFFF;">18/11/2026</b>.
+                            </p>
+                            <p class="about-body" style="margin-bottom:0;">
+                                Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b style="color:#FFFFFF;">Python</b>, 
+                                modelado relacional y cálculo estadístico en <b style="color:#FFFFFF;">PostgreSQL</b>, entrenamiento 
+                                predictivo con <b style="color:#FFFFFF;">Scikit-Learn</b> y visualización interactiva con 
+                                <b style="color:#FFFFFF;">Plotly</b> y <b style="color:#FFFFFF;">Streamlit</b>.
+                            </p>
+                        </div>
                     </div>
-                    <div class="contact-row-single">
-                        <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
-                    </div>
-                    <div class="contact-row-double">
-                        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
-                        <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
-                    </div>
-                    <hr class="about-divider">
-                    <div class="about-cta">
-                        ¿Te gustó?<br>
-                        ¡Comprame un cafecito!
-                    </div>
-                    <div class="contact-row-single" style="margin-bottom: 0;">
-                        <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ Buy me a coffee! · ko-fi.com/datafp</a>
+                    <div class="about-col-card">
+                        <div>
+                            <div class="about-card-title">Acerca de mí</div>
+                            <div class="about-profile-header">
+                                {img_feli_tag}
+                                <div>
+                                    <div class="about-me-name">Felipe Porta</div>
+                                    <p class="about-me-line">Me encantan los datos, los juegos y la música.</p>
+                                    <p class="about-me-line">Analista de datos, docente y estudiante.</p>
+                                </div>
+                            </div>
+                            <hr class="about-divider">
+                            <div class="about-cta">
+                                ¿Tenés comentarios, ideas, pedidos?<br>
+                                ¡Escribime!
+                            </div>
+                            <div class="contact-row-single">
+                                <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
+                            </div>
+                            <div class="contact-row-double">
+                                <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
+                                <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
+                            </div>
+                        </div>
+                        <div>
+                            <hr class="about-divider">
+                            <div class="about-cta">
+                                ¿Te gustó?<br>
+                                ¡Comprame un cafecito!
+                            </div>
+                            <div class="contact-row-double" style="margin-bottom: 0;">
+                                <a href="https://cafecito.app/felipeporta" target="_blank" class="kofi-pill-btn">☕ cafecito.app/felipeporta</a>
+                                <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ ko-fi.com/datafp</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 """
