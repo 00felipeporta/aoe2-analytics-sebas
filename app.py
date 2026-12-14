@@ -1,5 +1,6 @@
 import base64  # Permite codificar imágenes PNG/JPG en texto base64 para incrustarlas en HTML
 from pathlib import Path  # Permite resolver rutas de archivos de forma multiplataforma
+import textwrap  # Permite eliminar sangrías en bloques HTML para evitar que Markdown los tome como código
 from urllib.parse import quote  # Permite codificar nombres de secciones para enlaces URL
 import numpy as np  # Permite calcular desplazamientos (jitter) para evitar solapamientos
 import pandas as pd  # Permite cargar, filtrar y manipular el dataset de partidas
@@ -48,547 +49,574 @@ OPCIONES_CONTEXTO = ["Primer partido", "Ganó anterior", "Perdió anterior"]
 
 # Inyección de CSS: fondo negro obsidiana, barra anclada en una línea, tarjetas cuadradas, filtros compactos y footer
 st.markdown(
-    """
-    <style>
-    /* Fondo principal negro obsidiana con textura de puntos sutiles */
-    .stApp {
-        background-color: #0B0E14;
-        background-image: radial-gradient(#1E293B 1.2px, transparent 1.2px);
-        background-size: 22px 22px;
-        color: #F1F5F9;
-    }
-
-    /* Tipografía blanca / gris clara de alto contraste en toda la interfaz */
-    label, .stMarkdown p, .stSelectbox label, .stSlider label, h1, h2, h3, h4 {
-        color: #F1F5F9 !important;
-    }
-
-    /* Oculta por completo la barra lateral en todo el sitio */
-    section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
-        display: none !important;
-    }
-
-    /* Oculta la barra de herramientas flotante de Plotly en PC y móvil */
-    .modebar, .modebar-container {
-        display: none !important;
-    }
-
-    /* Barra superior de navegación anclada (sticky) siempre en UNA sola línea */
-    .st-key-nav_principal {
-        position: sticky;
-        top: 2.9rem;
-        z-index: 999;
-        background-color: rgba(11, 14, 20, 0.96);
-        backdrop-filter: blur(6px);
-        padding: 8px 4px 6px 4px;
-        border-bottom: 1px solid #26334D;
-    }
-    .st-key-nav_principal div[data-testid="stPills"] > div {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 6px !important;
-        overflow-x: auto !important;
-        scrollbar-width: none !important;
-    }
-    .st-key-nav_principal div[data-testid="stPills"] > div::-webkit-scrollbar {
-        display: none !important;
-    }
-    .st-key-nav_principal button {
-        white-space: nowrap !important;
-        flex-shrink: 0 !important;
-    }
-    .st-key-nav_principal button[kind="pillsActive"] {
-        background-color: #0284C7 !important;
-        border-color: #38BDF8 !important;
-        color: #FFFFFF !important;
-        font-size: 0.95rem !important;
-        font-weight: 700 !important;
-        padding: 6px 14px !important;
-    }
-    .st-key-nav_principal button[kind="pills"] {
-        background-color: #161E2E !important;
-        border-color: #334155 !important;
-        color: #CBD5E1 !important;
-        font-size: 0.95rem !important;
-        font-weight: 600 !important;
-        padding: 6px 14px !important;
-    }
-
-    /* Panel de filtros compacto ubicado debajo de los gráficos */
-    .st-key-panel_filtros {
-        background-color: #131B2B;
-        border: 1px solid #26334D;
-        border-radius: 10px;
-        padding: 10px 14px 8px 14px;
-        margin-top: 14px;
-        margin-bottom: 14px;
-    }
-    .st-key-panel_filtros [data-testid="stVerticalBlock"] {
-        gap: 0.3rem !important;
-    }
-    .st-key-panel_filtros label p,
-    .st-key-panel_filtros [data-testid="stWidgetLabel"] p {
-        font-size: 0.74rem !important;
-        font-weight: 600 !important;
-        color: #94A3B8 !important;
-        margin-bottom: 2px !important;
-        line-height: 1.15 !important;
-    }
-    .st-key-panel_filtros button,
-    .st-key-panel_filtros button p,
-    .st-key-panel_filtros button span {
-        font-size: 0.72rem !important;
-        font-weight: 600 !important;
-        line-height: 1.1 !important;
-    }
-    .st-key-panel_filtros button {
-        padding: 2px 8px !important;
-        min-height: 21px !important;
-        height: 21px !important;
-        border-radius: 5px !important;
-    }
-    .st-key-panel_filtros button[kind="pillsActive"] {
-        background-color: #0284C7 !important;
-        border-color: #38BDF8 !important;
-        color: #FFFFFF !important;
-    }
-    .st-key-panel_filtros button[kind="pills"] {
-        background-color: #161E2E !important;
-        border-color: #334155 !important;
-        color: #CBD5E1 !important;
-    }
-    .st-key-panel_filtros div[data-testid="stPills"] > div {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 4px !important;
-    }
-    .st-key-panel_filtros div[data-testid="stSlider"] {
-        padding-top: 0px !important;
-        padding-bottom: 0px !important;
-    }
-    .st-key-panel_filtros div[data-testid="stTickBarMin"],
-    .st-key-panel_filtros div[data-testid="stTickBarMax"],
-    .st-key-panel_filtros div[data-testid="stThumbValue"] {
-        font-size: 0.68rem !important;
-    }
-
-    /* Tarjeta ejecutiva de encabezado en Inicio: Grid adaptable entre PC y Mobile */
-    .summary-card {
-        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
-        border: 1px solid #26334D;
-        border-left: 4px solid #38BDF8;
-        border-radius: 10px;
-        padding: 18px 22px;
-        margin-top: 8px;
-        margin-bottom: 18px;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-            "title photo"
-            "text photo";
-        column-gap: 24px;
-        row-gap: 10px;
-        align-items: center;
-    }
-    .summary-header-left {
-        grid-area: title;
-    }
-    .summary-title {
-        font-size: 1.52rem;
-        font-weight: 800;
-        color: #FFFFFF;
-        line-height: 1.2;
-        margin: 0 0 4px 0;
-        letter-spacing: -0.01em;
-    }
-    .summary-subtitle {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #38BDF8;
-        line-height: 1.3;
-        margin: 0;
-    }
-    .summary-text {
-        grid-area: text;
-    }
-    .summary-lead {
-        font-size: 0.96rem !important;
-        color: #E2E8F0 !important;
-        line-height: 1.5 !important;
-        margin: 0 0 8px 0 !important;
-    }
-    .summary-list-title {
-        font-size: 0.94rem !important;
-        color: #CBD5E1 !important;
-        font-weight: 600 !important;
-        margin: 0 0 4px 0 !important;
-    }
-    .summary-bullets {
-        margin: 0 0 10px 0;
-        padding-left: 20px;
-        color: #CBD5E1;
-        font-size: 0.93rem;
-        line-height: 1.5;
-    }
-    .summary-bullets li {
-        margin-bottom: 2px;
-    }
-    .summary-sim-note {
-        font-size: 0.92rem !important;
-        color: #94A3B8 !important;
-        font-style: italic;
-        margin: 0 !important;
-    }
-    .summary-right {
-        grid-area: photo;
-        text-align: center;
-        background-color: rgba(11, 14, 20, 0.55);
-        border: 1px solid #26334D;
-        border-radius: 10px;
-        padding: 10px 14px;
-    }
-    .summary-right img {
-        width: 92px;
-        height: 92px;
-        object-fit: cover;
-        border-radius: 8px;
-        border: 1.5px solid #38BDF8;
-        display: block;
-        margin: 0 auto 6px auto;
-    }
-    .summary-caption {
-        font-size: 0.75rem;
-        color: #E2E8F0;
-        line-height: 1.3;
-        font-weight: 600;
-    }
-    .summary-subcaption {
-        font-size: 0.72rem;
-        color: #94A3B8;
-        line-height: 1.3;
-    }
-
-    /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
-    .home-card {
-        background-color: #131B2B;
-        border: 1px solid #26334D;
-        border-radius: 12px;
-        padding: 14px;
-        margin-bottom: 12px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-    .home-card:hover {
-        border-color: #38BDF8;
-    }
-    .card-img-link {
-        display: block;
-        text-decoration: none;
-        cursor: pointer;
-    }
-    .square-img-box {
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        background-color: #0B0E14;
-        border: 1px solid #1E293B;
-        border-radius: 8px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 12px;
-        transition: border-color 0.2s ease;
-    }
-    .card-img-link:hover .square-img-box {
-        border-color: #38BDF8;
-    }
-    .square-img-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        transition: transform 0.2s ease;
-    }
-    .card-img-link:hover .square-img-box img {
-        transform: scale(1.02);
-    }
-    .home-card-title {
-        font-size: 1.08rem;
-        font-weight: 700;
-        color: #38BDF8;
-        margin-bottom: 6px;
-    }
-    .home-card-desc {
-        font-size: 0.88rem;
-        color: #CBD5E1;
-        line-height: 1.45;
-        min-height: 58px;
-    }
-
-    /* Estilos de la 5ta pestaña: Acerca de */
-    .about-main-card {
-        background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
-        border: 1px solid #26334D;
-        border-left: 4px solid #38BDF8;
-        border-radius: 12px;
-        padding: 22px 26px;
-        margin-top: 10px;
-        margin-bottom: 18px;
-    }
-    .about-welcome {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: #FFFFFF;
-        margin-bottom: 10px;
-    }
-    .about-body {
-        font-size: 1.02rem;
-        color: #E2E8F0;
-        line-height: 1.6;
-        margin-bottom: 18px;
-    }
-    .about-cta {
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: #FFFFFF;
-        line-height: 1.4;
-        margin-bottom: 10px;
-    }
-    .contact-row-single {
-        display: flex;
-        margin-bottom: 10px;
-    }
-    .contact-row-double {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 6px;
-    }
-    .contact-pill-btn {
-        display: inline-block;
-        background-color: #162238;
-        border: 1.5px solid #38BDF8;
-        color: #F8FAFC !important;
-        text-decoration: none !important;
-        font-size: 1.02rem;
-        font-weight: 700;
-        padding: 9px 18px;
-        border-radius: 10px;
-        transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-    .contact-pill-btn:hover {
-        background-color: #0284C7;
-        color: #FFFFFF !important;
-    }
-    .kofi-pill-btn {
-        display: inline-block;
-        background-color: #1E293B;
-        border: 1.5px solid #FFD166;
-        color: #FFD166 !important;
-        text-decoration: none !important;
-        font-size: 1.02rem;
-        font-weight: 700;
-        padding: 9px 18px;
-        border-radius: 10px;
-        transition: background-color 0.2s ease, color 0.2s ease;
-    }
-    .kofi-pill-btn:hover {
-        background-color: #FFD166;
-        color: #0B0E14 !important;
-    }
-    .about-divider {
-        border: none;
-        border-top: 1px solid #26334D;
-        margin: 18px 0 16px 0;
-    }
-    .about-details-card {
-        background-color: rgba(19, 27, 43, 0.72);
-        border: 1px solid #1E293B;
-        border-radius: 10px;
-        padding: 14px 18px;
-        font-size: 0.83rem;
-        color: #94A3B8;
-        line-height: 1.5;
-    }
-    .about-details-card b {
-        color: #CBD5E1;
-    }
-
-    /* Tarjetas de KPIs compactas en PC */
-    div[data-testid="stMetric"] {
-        background-color: #131B2B;
-        border: 1px solid #26334D;
-        padding: 10px 14px;
-        border-radius: 8px;
-    }
-    div[data-testid="stMetricLabel"] p {
-        color: #94A3B8 !important;
-        font-size: 0.85rem !important;
-    }
-    div[data-testid="stMetricValue"] div {
-        color: #F8FAFC !important;
-        font-size: 1.65rem !important;
-    }
-
-    /* Grilla ultracompacta 2x2 de KPIs para celular */
-    .mobile-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-        margin-top: 4px;
-        margin-bottom: 10px;
-    }
-    .mobile-kpi-item {
-        background-color: #131B2B;
-        border: 1px solid #26334D;
-        border-radius: 7px;
-        padding: 5px 9px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .mobile-kpi-label {
-        font-size: 0.72rem;
-        color: #94A3B8;
-        line-height: 1.15;
-    }
-    .mobile-kpi-val {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: #F8FAFC;
-        margin-left: 6px;
-        white-space: nowrap;
-    }
-
-    /* Pie de página alineado abajo a la derecha */
-    .footer-box {
-        margin-top: 24px;
-        padding-top: 12px;
-        border-top: 1px solid #1E293B;
-        text-align: right;
-        font-size: 0.85rem;
-        color: #94A3B8;
-    }
-    .footer-box a {
-        color: #38BDF8;
-        text-decoration: none;
-        font-weight: 600;
-    }
-    .footer-box a:hover {
-        text-decoration: underline;
-    }
-
-    /* Ajustes responsivos específicos para pantallas de celular */
-    @media (max-width: 768px) {
-        .block-container {
-            padding-left: 0.75rem !important;
-            padding-right: 0.75rem !important;
-            padding-top: 3.6rem !important;
-            padding-bottom: 11rem !important;
+    textwrap.dedent(
+        """
+        <style>
+        /* Fondo principal negro obsidiana con textura de puntos sutiles */
+        .stApp {
+            background-color: #0B0E14;
+            background-image: radial-gradient(#1E293B 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+            color: #F1F5F9;
         }
-        /* Barra de pestañas en una sola línea en celular */
+
+        /* Tipografía blanca / gris clara de alto contraste en toda la interfaz */
+        label, .stMarkdown p, .stSelectbox label, .stSlider label, h1, h2, h3, h4 {
+            color: #F1F5F9 !important;
+        }
+
+        /* Oculta por completo la barra lateral en todo el sitio */
+        section[data-testid="stSidebar"], div[data-testid="stSidebarCollapsedControl"] {
+            display: none !important;
+        }
+
+        /* Oculta la barra de herramientas flotante de Plotly en PC y móvil */
+        .modebar, .modebar-container {
+            display: none !important;
+        }
+
+        /* Barra superior de navegación anclada (sticky) siempre en UNA sola línea */
         .st-key-nav_principal {
-            top: 3.1rem !important;
-            padding: 6px 2px 5px 2px !important;
+            position: sticky;
+            top: 2.9rem;
+            z-index: 999;
+            background-color: rgba(11, 14, 20, 0.96);
+            backdrop-filter: blur(6px);
+            padding: 8px 4px 6px 4px;
+            border-bottom: 1px solid #26334D;
         }
         .st-key-nav_principal div[data-testid="stPills"] > div {
-            gap: 3px !important;
-            justify-content: space-between !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            gap: 6px !important;
+            overflow-x: auto !important;
+            scrollbar-width: none !important;
         }
-        .st-key-nav_principal button,
-        .st-key-nav_principal button p,
-        .st-key-nav_principal button span {
+        .st-key-nav_principal div[data-testid="stPills"] > div::-webkit-scrollbar {
+            display: none !important;
+        }
+        .st-key-nav_principal button {
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        .st-key-nav_principal button[kind="pillsActive"] {
+            background-color: #0284C7 !important;
+            border-color: #38BDF8 !important;
+            color: #FFFFFF !important;
+            font-size: 0.95rem !important;
+            font-weight: 700 !important;
+            padding: 6px 14px !important;
+        }
+        .st-key-nav_principal button[kind="pills"] {
+            background-color: #161E2E !important;
+            border-color: #334155 !important;
+            color: #CBD5E1 !important;
+            font-size: 0.95rem !important;
+            font-weight: 600 !important;
+            padding: 6px 14px !important;
+        }
+
+        /* Panel de filtros compacto ubicado debajo de los gráficos */
+        .st-key-panel_filtros {
+            background-color: #131B2B;
+            border: 1px solid #26334D;
+            border-radius: 10px;
+            padding: 10px 14px 8px 14px;
+            margin-top: 14px;
+            margin-bottom: 14px;
+        }
+        .st-key-panel_filtros [data-testid="stVerticalBlock"] {
+            gap: 0.3rem !important;
+        }
+        .st-key-panel_filtros label p,
+        .st-key-panel_filtros [data-testid="stWidgetLabel"] p {
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            color: #94A3B8 !important;
+            margin-bottom: 2px !important;
+            line-height: 1.15 !important;
+        }
+        .st-key-panel_filtros button,
+        .st-key-panel_filtros button p,
+        .st-key-panel_filtros button span {
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            line-height: 1.1 !important;
+        }
+        .st-key-panel_filtros button {
+            padding: 2px 8px !important;
+            min-height: 21px !important;
+            height: 21px !important;
+            border-radius: 5px !important;
+        }
+        .st-key-panel_filtros button[kind="pillsActive"] {
+            background-color: #0284C7 !important;
+            border-color: #38BDF8 !important;
+            color: #FFFFFF !important;
+        }
+        .st-key-panel_filtros button[kind="pills"] {
+            background-color: #161E2E !important;
+            border-color: #334155 !important;
+            color: #CBD5E1 !important;
+        }
+        .st-key-panel_filtros div[data-testid="stPills"] > div {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+        }
+        .st-key-panel_filtros div[data-testid="stSlider"] {
+            padding-top: 0px !important;
+            padding-bottom: 0px !important;
+        }
+        .st-key-panel_filtros div[data-testid="stTickBarMin"],
+        .st-key-panel_filtros div[data-testid="stTickBarMax"],
+        .st-key-panel_filtros div[data-testid="stThumbValue"] {
             font-size: 0.68rem !important;
-            padding: 3px 6px !important;
-            min-height: 24px !important;
-            height: 24px !important;
         }
-        h2, h3 {
-            font-size: 1.08rem !important;
-            line-height: 1.25 !important;
-            margin-top: 0.25rem !important;
-            margin-bottom: 0.3rem !important;
-        }
-        /* En celular: título/subtítulo e imagen a la misma altura arriba, y texto en una sola columna debajo */
+
+        /* Tarjeta ejecutiva de encabezado en Inicio: Grid adaptable entre PC y Mobile */
         .summary-card {
+            background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+            border: 1px solid #26334D;
+            border-left: 4px solid #38BDF8;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-top: 8px;
+            margin-bottom: 18px;
+            display: grid;
             grid-template-columns: 1fr auto;
             grid-template-areas:
                 "title photo"
-                "text text";
-            column-gap: 12px;
+                "text photo";
+            column-gap: 24px;
             row-gap: 10px;
-            padding: 12px 14px;
             align-items: center;
         }
+        .summary-header-left {
+            grid-area: title;
+        }
         .summary-title {
-            font-size: 1.12rem;
-            line-height: 1.22;
+            font-size: 1.52rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.2;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.01em;
         }
         .summary-subtitle {
-            font-size: 0.88rem;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #38BDF8;
+            line-height: 1.3;
+            margin: 0;
         }
-        .summary-lead,
-        .summary-list-title,
-        .summary-bullets,
+        .summary-text {
+            grid-area: text;
+        }
+        .summary-lead {
+            font-size: 0.96rem !important;
+            color: #E2E8F0 !important;
+            line-height: 1.5 !important;
+            margin: 0 0 8px 0 !important;
+        }
+        .summary-list-title {
+            font-size: 0.94rem !important;
+            color: #CBD5E1 !important;
+            font-weight: 600 !important;
+            margin: 0 0 4px 0 !important;
+        }
+        .summary-bullets {
+            margin: 0 0 10px 0;
+            padding-left: 20px;
+            color: #CBD5E1;
+            font-size: 0.93rem;
+            line-height: 1.5;
+        }
+        .summary-bullets li {
+            margin-bottom: 2px;
+        }
         .summary-sim-note {
-            font-size: 0.86rem !important;
-            line-height: 1.45 !important;
+            font-size: 0.92rem !important;
+            color: #94A3B8 !important;
+            font-style: italic;
+            margin: 0 !important;
         }
         .summary-right {
-            padding: 6px 8px;
+            grid-area: photo;
+            text-align: center;
+            background-color: rgba(11, 14, 20, 0.55);
+            border: 1px solid #26334D;
+            border-radius: 10px;
+            padding: 10px 14px;
         }
+        /* Foto 60% más grande en Web (148px) manteniendo relación de aspecto */
         .summary-right img {
-            width: 68px;
-            height: 68px;
+            width: 148px;
+            height: auto;
+            border-radius: 8px;
+            border: 1.5px solid #38BDF8;
+            display: block;
+            margin: 0 auto 8px auto;
         }
         .summary-caption {
-            font-size: 0.65rem;
+            font-size: 0.78rem;
+            color: #E2E8F0;
+            line-height: 1.3;
+            font-weight: 600;
         }
         .summary-subcaption {
-            font-size: 0.63rem;
+            font-size: 0.74rem;
+            color: #94A3B8;
+            line-height: 1.3;
         }
-        /* Compacta controles (selectboxes y sliders) en celular */
-        div[data-testid="stSelectbox"] label p,
-        div[data-testid="stSlider"] label p {
-            font-size: 0.76rem !important;
-            margin-bottom: 1px !important;
+
+        /* Tarjetas de presentación en la portada con imágenes cuadradas clicables */
+        .home-card {
+            background-color: #131B2B;
+            border: 1px solid #26334D;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.2s ease, transform 0.2s ease;
         }
-        div[data-baseweb="select"] > div {
-            min-height: 32px !important;
-            font-size: 0.82rem !important;
+        .home-card:hover {
+            border-color: #38BDF8;
         }
-        div[data-baseweb="popover"] ul {
-            max-height: 155px !important;
+        .card-img-link {
+            display: block;
+            text-decoration: none;
+            cursor: pointer;
         }
-        /* Mantiene en paralelo las columnas internas del simulador en celular */
-        div[data-testid="stHorizontalBlock"] {
-            flex-wrap: nowrap !important;
-            gap: 0.45rem !important;
+        .square-img-box {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background-color: #0B0E14;
+            border: 1px solid #1E293B;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            transition: border-color 0.2s ease;
         }
-        div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
-            min-width: 0 !important;
-            flex: 1 1 0% !important;
+        .card-img-link:hover .square-img-box {
+            border-color: #38BDF8;
         }
-        /* Permite deslizar la página verticalmente sobre los gráficos Plotly sin que se trabe el scroll */
-        div[data-testid="stPlotlyChart"],
-        .js-plotly-plot,
-        .plot-container,
-        .svg-container,
-        .nsewdrag {
-            touch-action: pan-y !important;
+        .square-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.2s ease;
+        }
+        .card-img-link:hover .square-img-box img {
+            transform: scale(1.02);
+        }
+        .home-card-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #38BDF8;
+            margin-bottom: 6px;
         }
         .home-card-desc {
-            min-height: auto;
+            font-size: 0.88rem;
+            color: #CBD5E1;
+            line-height: 1.45;
+            min-height: 58px;
         }
-        .contact-pill-btn,
-        .kofi-pill-btn {
+
+        /* Estilos de la 5ta pestaña: Acerca de */
+        .about-main-card {
+            background: linear-gradient(135deg, #131B2B 0%, #0F141F 100%);
+            border: 1px solid #26334D;
+            border-left: 4px solid #38BDF8;
+            border-radius: 12px;
+            padding: 22px 26px;
+            margin-top: 10px;
+            margin-bottom: 16px;
+        }
+        .about-welcome {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+        .about-body {
+            font-size: 1.02rem;
+            color: #E2E8F0;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        .about-project-box {
+            background-color: rgba(11, 14, 20, 0.55);
+            border: 1px solid #1E293B;
+            border-radius: 9px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
             font-size: 0.9rem;
-            padding: 8px 14px;
+            color: #CBD5E1;
+            line-height: 1.55;
         }
-    }
-    </style>
-    """,
+        .about-project-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #38BDF8;
+            margin-bottom: 6px;
+        }
+        .about-cta {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        .contact-row-single {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .contact-row-double {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .contact-pill-btn {
+            display: inline-block;
+            background-color: #162238;
+            border: 1.5px solid #38BDF8;
+            color: #F8FAFC !important;
+            text-decoration: none !important;
+            font-size: 1.02rem;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 10px;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+        .contact-pill-btn:hover {
+            background-color: #0284C7;
+            color: #FFFFFF !important;
+        }
+        .kofi-pill-btn {
+            display: inline-block;
+            background-color: #1E293B;
+            border: 1.5px solid #FFD166;
+            color: #FFD166 !important;
+            text-decoration: none !important;
+            font-size: 1.02rem;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 10px;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+        .kofi-pill-btn:hover {
+            background-color: #FFD166;
+            color: #0B0E14 !important;
+        }
+        .about-divider {
+            border: none;
+            border-top: 1px solid #26334D;
+            margin: 18px 0 16px 0;
+        }
+        .about-me-card {
+            background-color: #131B2B;
+            border: 1px solid #26334D;
+            border-radius: 10px;
+            padding: 16px 22px;
+            font-size: 0.94rem;
+            color: #CBD5E1;
+            line-height: 1.55;
+        }
+        .about-me-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #38BDF8;
+            margin-bottom: 4px;
+        }
+        .about-me-name {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        /* Tarjetas de KPIs compactas en PC */
+        div[data-testid="stMetric"] {
+            background-color: #131B2B;
+            border: 1px solid #26334D;
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+        div[data-testid="stMetricLabel"] p {
+            color: #94A3B8 !important;
+            font-size: 0.85rem !important;
+        }
+        div[data-testid="stMetricValue"] div {
+            color: #F8FAFC !important;
+            font-size: 1.65rem !important;
+        }
+
+        /* Grilla ultracompacta 2x2 de KPIs para celular */
+        .mobile-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+        .mobile-kpi-item {
+            background-color: #131B2B;
+            border: 1px solid #26334D;
+            border-radius: 7px;
+            padding: 5px 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mobile-kpi-label {
+            font-size: 0.72rem;
+            color: #94A3B8;
+            line-height: 1.15;
+        }
+        .mobile-kpi-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
+        /* Pie de página alineado abajo a la derecha */
+        .footer-box {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid #1E293B;
+            text-align: right;
+            font-size: 0.85rem;
+            color: #94A3B8;
+        }
+        .footer-box a {
+            color: #38BDF8;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .footer-box a:hover {
+            text-decoration: underline;
+        }
+
+        /* Ajustes responsivos específicos para pantallas de celular */
+        @media (max-width: 768px) {
+            .block-container {
+                padding-left: 0.75rem !important;
+                padding-right: 0.75rem !important;
+                padding-top: 3.6rem !important;
+                padding-bottom: 11rem !important;
+            }
+            /* Barra de pestañas en una sola línea en celular */
+            .st-key-nav_principal {
+                top: 3.1rem !important;
+                padding: 6px 2px 5px 2px !important;
+            }
+            .st-key-nav_principal div[data-testid="stPills"] > div {
+                gap: 3px !important;
+                justify-content: space-between !important;
+            }
+            .st-key-nav_principal button,
+            .st-key-nav_principal button p,
+            .st-key-nav_principal button span {
+                font-size: 0.68rem !important;
+                padding: 3px 6px !important;
+                min-height: 24px !important;
+                height: 24px !important;
+            }
+            h2, h3 {
+                font-size: 1.08rem !important;
+                line-height: 1.25 !important;
+                margin-top: 0.25rem !important;
+                margin-bottom: 0.3rem !important;
+            }
+            /* En celular: título/subtítulo e imagen a la misma altura arriba, y texto en una sola columna debajo */
+            .summary-card {
+                grid-template-columns: 1fr auto;
+                grid-template-areas:
+                    "title photo"
+                    "text text";
+                column-gap: 12px;
+                row-gap: 10px;
+                padding: 12px 14px;
+                align-items: center;
+            }
+            .summary-title {
+                font-size: 1.12rem;
+                line-height: 1.22;
+            }
+            .summary-subtitle {
+                font-size: 0.88rem;
+            }
+            .summary-lead,
+            .summary-list-title,
+            .summary-bullets,
+            .summary-sim-note {
+                font-size: 0.86rem !important;
+                line-height: 1.45 !important;
+            }
+            .summary-right {
+                padding: 6px 8px;
+            }
+            .summary-right img {
+                width: 68px;
+                height: auto;
+            }
+            .summary-caption {
+                font-size: 0.65rem;
+            }
+            .summary-subcaption {
+                font-size: 0.63rem;
+            }
+            /* Compacta controles (selectboxes y sliders) en celular */
+            div[data-testid="stSelectbox"] label p,
+            div[data-testid="stSlider"] label p {
+                font-size: 0.76rem !important;
+                margin-bottom: 1px !important;
+            }
+            div[data-baseweb="select"] > div {
+                min-height: 32px !important;
+                font-size: 0.82rem !important;
+            }
+            div[data-baseweb="popover"] ul {
+                max-height: 155px !important;
+            }
+            /* Mantiene en paralelo las columnas internas del simulador en celular */
+            div[data-testid="stHorizontalBlock"] {
+                flex-wrap: nowrap !important;
+                gap: 0.45rem !important;
+            }
+            div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+                min-width: 0 !important;
+                flex: 1 1 0% !important;
+            }
+            /* Permite deslizar la página verticalmente sobre los gráficos Plotly sin que se trabe el scroll */
+            div[data-testid="stPlotlyChart"],
+            .js-plotly-plot,
+            .plot-container,
+            .svg-container,
+            .nsewdrag {
+                touch-action: pan-y !important;
+            }
+            .home-card-desc {
+                min-height: auto;
+            }
+            .contact-pill-btn,
+            .kofi-pill-btn {
+                font-size: 0.9rem;
+                padding: 8px 14px;
+            }
+        }
+        </style>
+        """
+    ).strip(),
     unsafe_allow_html=True,
 )
 
@@ -748,26 +776,28 @@ def render_kpis():
 
     if es_celular:
         st.markdown(
-            f"""
-            <div class="mobile-kpi-grid">
-                <div class="mobile-kpi-item">
-                    <span class="mobile-kpi-label">Partidas</span>
-                    <span class="mobile-kpi-val">{total_p}</span>
+            textwrap.dedent(
+                f"""
+                <div class="mobile-kpi-grid">
+                    <div class="mobile-kpi-item">
+                        <span class="mobile-kpi-label">Partidas</span>
+                        <span class="mobile-kpi-val">{total_p}</span>
+                    </div>
+                    <div class="mobile-kpi-item">
+                        <span class="mobile-kpi-label">Win Rate</span>
+                        <span class="mobile-kpi-val">{wr_actual:.1f}%</span>
+                    </div>
+                    <div class="mobile-kpi-item">
+                        <span class="mobile-kpi-label">Duración Med.</span>
+                        <span class="mobile-kpi-val">{duracion_med:.1f}m</span>
+                    </div>
+                    <div class="mobile-kpi-item">
+                        <span class="mobile-kpi-label">Rivales Pro</span>
+                        <span class="mobile-kpi-val">{rivales_unicos}</span>
+                    </div>
                 </div>
-                <div class="mobile-kpi-item">
-                    <span class="mobile-kpi-label">Win Rate</span>
-                    <span class="mobile-kpi-val">{wr_actual:.1f}%</span>
-                </div>
-                <div class="mobile-kpi-item">
-                    <span class="mobile-kpi-label">Duración Med.</span>
-                    <span class="mobile-kpi-val">{duracion_med:.1f}m</span>
-                </div>
-                <div class="mobile-kpi-item">
-                    <span class="mobile-kpi-label">Rivales Pro</span>
-                    <span class="mobile-kpi-val">{rivales_unicos}</span>
-                </div>
-            </div>
-            """,
+                """
+            ).strip(),
             unsafe_allow_html=True,
         )
     else:
@@ -803,31 +833,33 @@ if vista_actual == "Inicio":
         img_perfil_tag = f'<img src="{foto_perfil_uri}" alt="Sebas">' if foto_perfil_uri else ""
 
         st.markdown(
-            f"""
-            <div class="summary-card">
-                <div class="summary-header-left">
-                    <div class="summary-title">Age of Empires II - Competitive Analytics</div>
-                    <div class="summary-subtitle">Player: Sebas #10 del Mundo</div>
+            textwrap.dedent(
+                f"""
+                <div class="summary-card">
+                    <div class="summary-header-left">
+                        <div class="summary-title">Age of Empires II - Competitive Analytics</div>
+                        <div class="summary-subtitle">Player: Sebas #10 del Mundo</div>
+                    </div>
+                    <div class="summary-right">
+                        {img_perfil_tag}
+                        <div class="summary-caption">Player: Sebastian</div>
+                        <div class="summary-subcaption">ID: 2783660</div>
+                        <div class="summary-subcaption">País: Uruguay</div>
+                    </div>
+                    <div class="summary-text">
+                        <p class="summary-lead">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
+                        <p class="summary-list-title">Análisis de variables clave como:</p>
+                        <ul class="summary-bullets">
+                            <li>Civilización propia y del rival</li>
+                            <li>Arquetipo de mapa (Abierto, Agua, Cerrado y Caótico)</li>
+                            <li>Duración in-game</li>
+                            <li>Impacto tras ganar o perder el game anterior</li>
+                        </ul>
+                        <p class="summary-sim-note"><em>Simulador predictivo basado en Machine Learning (Random Forest).</em></p>
+                    </div>
                 </div>
-                <div class="summary-right">
-                    {img_perfil_tag}
-                    <div class="summary-caption">Player: Sebastian</div>
-                    <div class="summary-subcaption">ID: 2783660</div>
-                    <div class="summary-subcaption">País: Uruguay</div>
-                </div>
-                <div class="summary-text">
-                    <p class="summary-lead">Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b>.</p>
-                    <p class="summary-list-title">Análisis de variables clave como:</p>
-                    <ul class="summary-bullets">
-                        <li>Civilización propia y del rival</li>
-                        <li>Arquetipo de mapa (Abierto, Agua, Cerrado y Caótico)</li>
-                        <li>Duración in-game</li>
-                        <li>Impacto tras ganar o perder el game anterior</li>
-                    </ul>
-                    <p class="summary-sim-note"><em>Simulador predictivo basado en Machine Learning (Random Forest).</em></p>
-                </div>
-            </div>
-            """,
+                """
+            ).strip(),
             unsafe_allow_html=True,
         )
 
@@ -841,13 +873,13 @@ if vista_actual == "Inicio":
             {
                 "img": "pest2",
                 "titulo": "Etapa de la partida y efecto bola de nieve",
-                "desc": "Cómo afecta la probabilidad de ganar cada etapa del juego y mapa",
+                "desc": "Probabilidad de ganar según el mapa, etapa del juego y racha.",
                 "destino": "Etapa",
             },
             {
                 "img": "pest3",
                 "titulo": "Simulador de victoria",
-                "desc": "Armá tu combo: elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
+                "desc": "Elegí civilizaciones, arquetipo de mapa, minuto de juego y contexto de serie para calcular la probabilidad de victoria.",
                 "destino": "Simulador",
             },
         ]
@@ -865,15 +897,17 @@ if vista_actual == "Inicio":
                     else f'<span style="color:#64748B;">Vista previa ({card["img"]}.png)</span>'
                 )
                 st.markdown(
-                    f"""
-                    <div class="home-card">
-                        <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['destino']}">
-                            <div class="square-img-box">{img_tag}</div>
-                            <div class="home-card-title">{card["titulo"]}</div>
-                        </a>
-                        <div class="home-card-desc">{card["desc"]}</div>
-                    </div>
-                    """,
+                    textwrap.dedent(
+                        f"""
+                        <div class="home-card">
+                            <a href="{destino_url}" target="_self" class="card-img-link" title="Ir a {card['destino']}">
+                                <div class="square-img-box">{img_tag}</div>
+                                <div class="home-card-title">{card["titulo"]}</div>
+                            </a>
+                            <div class="home-card-desc">{card["desc"]}</div>
+                        </div>
+                        """
+                    ).strip(),
                     unsafe_allow_html=True,
                 )
 
@@ -1273,19 +1307,21 @@ elif vista_actual == "Simulador":
 
             with v_face:
                 st.markdown(
-                    f"""
-                    <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
-                                padding:10px 8px; text-align:center; height:210px;
-                                display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                        {visual_cara_html}
-                        <div style="font-size:1.45rem; font-weight:800; color:{color_categoria}; margin-top:6px; line-height:1.1;">
-                            {prob_victoria:.1f}%
+                    textwrap.dedent(
+                        f"""
+                        <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
+                                    padding:10px 8px; text-align:center; height:210px;
+                                    display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                            {visual_cara_html}
+                            <div style="font-size:1.45rem; font-weight:800; color:{color_categoria}; margin-top:6px; line-height:1.1;">
+                                {prob_victoria:.1f}%
+                            </div>
+                            <div style="font-size:0.78rem; color:#E2E8F0; margin-top:4px; font-weight:600; line-height:1.2;">
+                                {estado_texto}
+                            </div>
                         </div>
-                        <div style="font-size:0.78rem; color:#E2E8F0; margin-top:4px; font-weight:600; line-height:1.2;">
-                            {estado_texto}
-                        </div>
-                    </div>
-                    """,
+                        """
+                    ).strip(),
                     unsafe_allow_html=True,
                 )
 
@@ -1338,21 +1374,23 @@ elif vista_actual == "Simulador":
                 )
                 # Arriba a la derecha: tarjeta con cara de Sebas
                 st.markdown(
-                    f"""
-                    <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
-                                padding:14px 18px; height:205px; margin-bottom:14px;
-                                display:flex; align-items:center; justify-content:center; gap:20px;">
-                        {visual_cara_html}
-                        <div style="text-align:left;">
-                            <div style="font-size:2.15rem; font-weight:800; color:{color_categoria}; line-height:1.1;">
-                                {prob_victoria:.1f}%
-                            </div>
-                            <div style="font-size:0.98rem; color:#E2E8F0; margin-top:6px; font-weight:600;">
-                                {estado_texto}
+                    textwrap.dedent(
+                        f"""
+                        <div style="background-color:#131B2B; border:2px solid {color_categoria}; border-radius:12px; 
+                                    padding:14px 18px; height:205px; margin-bottom:14px;
+                                    display:flex; align-items:center; justify-content:center; gap:20px;">
+                            {visual_cara_html}
+                            <div style="text-align:left;">
+                                <div style="font-size:2.15rem; font-weight:800; color:{color_categoria}; line-height:1.1;">
+                                    {prob_victoria:.1f}%
+                                </div>
+                                <div style="font-size:0.98rem; color:#E2E8F0; margin-top:6px; font-weight:600;">
+                                    {estado_texto}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    """,
+                        """
+                    ).strip(),
                     unsafe_allow_html=True,
                 )
 
@@ -1365,72 +1403,77 @@ elif vista_actual == "Simulador":
                 )
 
 # ==============================================================================
-# VISTA 4: ACERCA DE (INFORMACIÓN DEL PROYECTO, CONTACTO, KO-FI Y DETALLES TÉCNICOS)
+# VISTA 4: ACERCA DE (INFORMACIÓN DEL PROYECTO, CONTACTO, KO-FI Y ACERCA DE MÍ)
 # ==============================================================================
 elif vista_actual == "Acerca de":
     with st.container(key="vista_acerca_de"):
         st.markdown(
-            """
-            <div class="about-main-card">
-                <div class="about-welcome">¡Bienvenido/a!</div>
-                <p class="about-body">
-                    Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
-                    identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
-                    y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
-                </p>
-
-                <div class="about-cta">
-                    ¿Tenés comentarios, ideas, pedidos?<br>
-                    ¡Escribime!
+            textwrap.dedent(
+                """
+                <div class="about-main-card">
+                    <div class="about-welcome">Acerca de</div>
+                    <p class="about-body">
+                        Este proyecto fue diseñado para obtener datos objetivos y visualizaciones interactivas que permitan 
+                        identificar patrones, fortalezas y debilidades estratégicas, y maximizar el impacto de los entrenamientos 
+                        y el rendimiento en series competitivas de <b style="color:#FFFFFF;">Sebas</b>, uno de los top 10 del Mundo.
+                    </p>
+                    <div class="about-project-box">
+                        <div class="about-project-title">Detalles del proyecto:</div>
+                        <p style="margin-bottom:8px;">
+                            Scouting táctico sobre <b style="color:#FFFFFF;">490 partidas competitivas 1v1</b> del jugador 
+                            <b style="color:#FFFFFF;">Sebastian (Sebas)</b> —torneos oficiales y scrims frente a jugadores 
+                            registrados en Liquipedia— disputadas entre el <b style="color:#FFFFFF;">22/10/2025</b> y el 
+                            <b style="color:#FFFFFF;">18/11/2026</b>.
+                        </p>
+                        <p style="margin-bottom:0;">
+                            Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b style="color:#FFFFFF;">Python</b>, 
+                            modelado relacional y cálculo estadístico en <b style="color:#FFFFFF;">PostgreSQL</b>, entrenamiento 
+                            predictivo con <b style="color:#FFFFFF;">Scikit-Learn</b> y visualización interactiva con 
+                            <b style="color:#FFFFFF;">Plotly</b> y <b style="color:#FFFFFF;">Streamlit</b>.
+                        </p>
+                    </div>
+                    <div class="about-cta">
+                        ¿Tenés comentarios, ideas, pedidos?<br>
+                        ¡Escribime!
+                    </div>
+                    <div class="contact-row-single">
+                        <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
+                    </div>
+                    <div class="contact-row-double">
+                        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
+                        <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
+                    </div>
+                    <hr class="about-divider">
+                    <div class="about-cta">
+                        ¿Te gustó?<br>
+                        ¡Comprame un cafecito!
+                    </div>
+                    <div class="contact-row-single" style="margin-bottom: 0;">
+                        <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ Buy me a coffee! · ko-fi.com/datafp</a>
+                    </div>
                 </div>
-                <div class="contact-row-single">
-                    <a href="mailto:00felipeporta@gmail.com" class="contact-pill-btn">✉️ 00felipeporta@gmail.com</a>
+                <div class="about-me-card">
+                    <div class="about-me-title">Acerca de mí</div>
+                    <div class="about-me-name">Felipe Porta</div>
+                    <div>Me encantan los datos, los juegos y la música.</div>
+                    <div>Analista de datos, docente y estudiante.</div>
                 </div>
-                <div class="contact-row-double">
-                    <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank" class="contact-pill-btn">LinkedIn</a>
-                    <a href="https://github.com/00felipeporta" target="_blank" class="contact-pill-btn">GitHub</a>
-                </div>
-
-                <hr class="about-divider">
-
-                <div class="about-cta">
-                    ¿Te gustó?<br>
-                    ¡Comprame un cafecito!
-                </div>
-                <div class="contact-row-single" style="margin-bottom: 0;">
-                    <a href="https://ko-fi.com/datafp" target="_blank" class="kofi-pill-btn">☕ Buy me a coffee! · ko-fi.com/datafp</a>
-                </div>
-            </div>
-
-            <div class="about-details-card">
-                <p style="margin-bottom:8px;">
-                    <b>Detalles del proyecto:</b><br>
-                    Scouting táctico sobre <b>490 partidas competitivas 1v1</b> del jugador <b>Sebastian (Sebas)</b> —torneos oficiales 
-                    y scrims frente a jugadores registrados en Liquipedia— disputadas entre el <b>22/10/2025</b> y el <b>18/11/2026</b>.
-                </p>
-                <p style="margin-bottom:8px;">
-                    Se analizan variables clave como la civilización propia y del rival, el arquetipo de mapa (Abierto, Agua, Cerrado y Caótico), 
-                    la duración in-game e impacto tras ganar o perder el game anterior, y un simulador predictivo basado en Machine Learning (Random Forest).
-                </p>
-                <p style="margin-bottom:0;">
-                    <b>Arquitectura Técnica:</b><br>
-                    Extracción automatizada desde la API de <i>AoE2 Companion</i> con <b>Python</b>, modelado relacional y cálculo estadístico en 
-                    <b>PostgreSQL</b>, entrenamiento predictivo con <b>Scikit-Learn</b> y visualización interactiva con <b>Plotly</b> y <b>Streamlit</b>.
-                </p>
-            </div>
-            """,
+                """
+            ).strip(),
             unsafe_allow_html=True,
         )
 
 # Pie de página alineado abajo a la derecha
 st.markdown(
-    """
-    <div class="footer-box">
-        Creado por <b style="color:#F1F5F9;">Felipe Porta</b> · 
-        Contacto: <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a> · 
-        <a href="https://github.com/00felipeporta" target="_blank">GitHub</a> · 
-        <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a>
-    </div>
-    """,
+    textwrap.dedent(
+        """
+        <div class="footer-box">
+            Creado por <b style="color:#F1F5F9;">Felipe Porta</b> · 
+            Contacto: <a href="mailto:00felipeporta@gmail.com">00felipeporta@gmail.com</a> · 
+            <a href="https://github.com/00felipeporta" target="_blank">GitHub</a> · 
+            <a href="https://www.linkedin.com/in/felipe-porta/" target="_blank">LinkedIn</a>
+        </div>
+        """
+    ).strip(),
     unsafe_allow_html=True,
 )
